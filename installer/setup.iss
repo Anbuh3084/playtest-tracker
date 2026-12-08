@@ -1,5 +1,5 @@
 ; Chillout Playtest Tracker - Windows installer (Inno Setup 6)
-; Build: ISCC.exe installer\setup.iss   ->   share\Chillout Playtest Tracker Setup.exe
+; Build: 1) PyInstaller launcher -> build\app\Chillout Playtest Tracker.exe   2) ISCC.exe installer\setup.iss -> share\Chillout Playtest Tracker Setup.exe
 ; Installs per user (no admin prompt): Start menu entry, optional desktop shortcut, uninstaller.
 
 #define AppName "Chillout Playtest Tracker"
@@ -36,7 +36,7 @@ Name: "startup"; Description: "Open the tracker when Windows starts"; GroupDescr
 Name: "reminder"; Description: "Show what's done and not done every day at 5 PM"; GroupDescription: "Reminders:"
 
 [Files]
-Source: "..\share\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build\app\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"

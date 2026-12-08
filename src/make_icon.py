@@ -19,5 +19,7 @@ d = ImageDraw.Draw(img)
 # play triangle + check tick
 d.polygon([(92, 70), (92, 186), (190, 128)], fill=(14, 16, 22, 255))
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon.ico")
+if os.path.exists(out):  # the app now uses the neon controller icon (icon_master.png); never overwrite it
+    print("icon.ico already exists, leaving it alone"); raise SystemExit
 img.save(out, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 print("wrote", out)
