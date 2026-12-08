@@ -347,6 +347,28 @@ select.pill{background-color:color-mix(in srgb,var(--c) 12%,#0b0b0c);border-colo
 .gate-card{border-radius:28px;background:var(--panel)}
 .gate-card h2{font-family:var(--cond);font-size:28px;font-weight:600;text-transform:uppercase}
 .tagplus{border-radius:999px}
+/* readability: larger text, and rows sit on a dark glass panel above the game art */
+body{font-size:15px}
+table.grid{font-size:14.5px}
+.t-sub{font-size:13px;color:#8f8f96}
+.t-fix{font-size:13px}
+.grid th{font-size:13.5px}
+.chip,select.pill{font-size:12.5px}
+.grid tbody td{background:rgba(12,12,13,.95);backdrop-filter:blur(8px)}
+.grid tbody tr:hover td{background:rgba(28,28,31,.97)}
+.grid thead th{background:rgba(12,12,13,.92)}
+.grid tbody tr td:first-child{border-radius:12px 0 0 12px}
+.grid tbody tr td:last-child{border-radius:0 12px 12px 0}
+.grid{border-spacing:0 6px}
+.grid td{border-bottom:0}
+.g .nm{font-size:14.5px}.g .sub{font-size:12px}
+.main-head .meta,.main-head .notes{font-size:13.5px}
+.filters input,.filters select,.btn{font-size:14px}
+.day{font-size:16px}
+.legend,.hint{font-size:12.5px}
+.stat .l,.hero-l{font-size:13px}
+.zoomrow{display:flex;align-items:center;gap:8px}
+.zoomrow .btn{min-width:44px}
 </style>
 </head>
 <body>
@@ -925,12 +947,14 @@ function openAccount(){
   const m=modal(`<div class="m-head"><h2>Account</h2><button class="x" data-close>✕</button></div>
     <div class="m-body"><div class="acct"><span class="av" style="background:${hashColor(S.me)}">${esc(initials(S.me))}</span>
       <div><b>${esc(S.me)}</b><div class="muted" style="font-size:12.5px">${esc(S.email)} · ${owner?'Owner':'Member'}</div></div></div>
+    <div class="field" style="margin-bottom:14px">Text size (this device)<div class="zoomrow"><button class="btn" data-z="-1">A−</button><span id="zv" style="min-width:48px;text-align:center;color:var(--text)">${Math.round(uiZoom()*100)}%</span><button class="btn" data-z="1">A+</button><button class="btn ghost sm" data-z="0">Reset</button></div></div>
     <div class="acct-actions">
       <button class="btn" id="aExport">⬇ Download full backup (.json)</button>
       ${owner?'<button class="btn" id="aImport">⬆ Import data (backup or the old LAN tracker\'s playtest_data.json)</button><input type="file" id="aFile" accept=".json,application/json" hidden>':''}
       <button class="btn danger" id="aOut">Sign out</button>
     </div>
     <p class="hint" style="margin-top:14px">Tip: download a backup now and then. The free Firebase plan doesn't keep backups for you.</p></div>`);
+  m.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const d=+b.dataset.z;setZoom(d?uiZoom()+d*.1:1);m.querySelector('#zv').textContent=Math.round(uiZoom()*100)+'%'});
   m.querySelector('#aOut').onclick=()=>{closeModal();signOut(auth)};
   m.querySelector('#aExport').onclick=exportJson;
   if(owner){m.querySelector('#aImport').onclick=()=>m.querySelector('#aFile').click();m.querySelector('#aFile').onchange=e=>importJson(e.target.files[0])}
@@ -1060,6 +1084,11 @@ function exportCsv(){
   const nm=S.game==='all'?`${S.platform}-games`:(gameById(S.game)?.name||'game').replace(/[^\w-]+/g,'_');
   a.download=`playtest_${nm}_${todayIso()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+
+/* ---------- text size (per device) ---------- */
+function uiZoom(){return +(localStorage.pt_zoom||1)}
+function setZoom(z){z=Math.min(1.6,Math.max(.8,Math.round(z*10)/10));localStorage.pt_zoom=z;document.documentElement.style.zoom=z}
+setZoom(uiZoom());
 
 /* ---------- start ---------- */
 addEventListener('online',()=>document.body.classList.remove('offline'));
