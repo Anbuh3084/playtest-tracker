@@ -1,0 +1,44 @@
+; Chillout Playtest Tracker - Windows installer (Inno Setup 6)
+; Build: ISCC.exe installer\setup.iss   ->   share\Chillout Playtest Tracker Setup.exe
+; Installs per user (no admin prompt): Start menu entry, optional desktop shortcut, uninstaller.
+
+#define AppName "Chillout Playtest Tracker"
+#define AppVersion "1.0.0"
+#define AppExe "Chillout Playtest Tracker.exe"
+
+[Setup]
+AppId={{FCB97239-9900-4AC9-B6E9-38BFED96D159}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppVerName={#AppName}
+AppPublisher=Chillout Studio
+AppPublisherURL=https://anbuh3084.github.io/playtest-tracker/
+DefaultDirName={autopf}\{#AppName}
+DefaultGroupName={#AppName}
+DisableProgramGroupPage=yes
+DisableDirPage=yes
+PrivilegesRequired=lowest
+OutputDir=..\share
+OutputBaseFilename={#AppName} Setup
+SetupIconFile=..\src\icon.ico
+UninstallDisplayIcon={app}\{#AppExe}
+UninstallDisplayName={#AppName}
+WizardStyle=modern dark
+WizardImageFile=wizard_big.bmp
+WizardSmallImageFile=wizard_small.bmp
+Compression=lzma2
+SolidCompression=yes
+CloseApplications=yes
+
+[Tasks]
+Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"
+
+[Files]
+Source: "..\share\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#AppExe}"; Description: "Open {#AppName} now"; Flags: nowait postinstall skipifsilent
