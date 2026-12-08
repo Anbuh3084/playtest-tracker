@@ -419,7 +419,10 @@ const hashColor=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;
 const initials=s=>String(s||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 
 const DEFAULT_LISTS={
-  deps:['Unity','Unreal Engine','Android SDK','iOS / Xcode','DirectX','Vulkan','Steamworks','Google Play Services','Firebase','Network / Netcode'],
+  deps:['Unity','Unreal Engine','Android SDK','iOS / Xcode','DirectX','Vulkan','Steamworks','Google Play Services','Firebase','Network / Netcode',
+    'Game Design','Level Design','Gameplay Programming','VFX','Shaders','Graphics / Rendering','Lighting','Animation','Rigging','3D Modeling',
+    'Texturing / Materials','2D Art / Concept','UI / UX','Audio / SFX','Music','Physics','AI / Navigation','Camera','Input / Controls',
+    'Performance / Optimization','Save System','Localization','Monetization / IAP','Ads','Analytics','Build / CI','Platform / Porting','QA / Testing','Story / Narrative'],
   categories:['Bug','Crash','Performance','UI / UX','Gameplay','Audio','Visual','Balance','Controls','Network']
 };
 const S={
@@ -572,7 +575,13 @@ const BRAND=[[/unreal/,'unrealengine'],[/unity/,'unity'],[/godot/,'godotengine']
   [/playstation|ps5|ps4/,'playstation'],[/nintendo|switch/,'nintendoswitch'],[/opengl/,'opengl'],[/nvidia|dlss/,'nvidia'],[/\bamd\b|fsr/,'amd'],
   [/meta|oculus|quest/,'meta'],[/blender/,'blender'],[/github/,'github'],[/\bgit\b/,'git'],[/webgl|webgpu/,'webgl'],[/epic/,'epicgames'],
   [/photon/,'photon'],[/playfab/,'playfab'],[/admob|google ads/,'googleads'],[/unity ads/,'unity'],[/discord/,'discord'],[/twitch/,'twitch']];
-const GLYPH=[[/directx|dx1[12]|windows/,'⊞'],[/network|netcode|multiplayer|server|online/,'⇄'],[/audio|fmod|wwise|sound/,'♪'],[/physx|physics/,'⚙'],[/ui|ux/,'▣']];
+const GLYPH=[[/directx|dx1[12]|windows/,'⊞'],[/\bvfx\b|particle|niagara|effects/,'✦'],[/shader/,'◐'],[/graphic|render/,'◈'],
+  [/light/,'☀'],[/anim/,'▶'],[/rig/,'⌖'],[/model|sculpt|3d/,'⬢'],[/textur|material/,'▦'],[/2d|concept|illustr|\bart\b/,'✎'],
+  [/level design|level/,'▤'],[/game design|design/,'◇'],[/music/,'♫'],[/audio|sfx|fmod|wwise|sound|voice/,'♪'],[/physx|physics/,'⚙'],
+  [/\bai\b|navigation|navmesh|behaviou?r/,'◎'],[/gameplay/,'★'],[/network|netcode|multiplayer|server|online/,'⇄'],
+  [/perform|optimi|fps|memory/,'⚡'],[/input|control/,'⌨'],[/camera|cinemat/,'◉'],[/locali|translat/,'文'],[/save|load/,'⇩'],
+  [/monetiz|\biap\b|purchase|store/,'$'],[/\bads?\b/,'▭'],[/analytic|telemetry/,'∿'],[/build|\bci\b|pipeline|devops/,'⛭'],
+  [/port|platform|console/,'⇋'],[/\bqa\b|test/,'✓'],[/\bui\b|\bux\b|hud|menu/,'▣'],[/program|code|script|engine/,'⌘'],[/story|narrat|writ|dialog/,'❝']];
 function tagIcon(it){
   const l=String(it.label).toLowerCase();
   const b=BRAND.find(([re])=>re.test(l));
