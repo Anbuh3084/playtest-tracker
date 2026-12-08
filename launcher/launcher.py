@@ -64,6 +64,9 @@ def find_app_browser():
 
 
 def main():
+    global URL
+    import time
+    URL = f"{URL}?v={int(time.time())}"  # always load the newest version, never a cached copy
     exe = find_app_browser()
     if exe:
         try:
