@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chillout Playtest Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0e1016;--panel:#151922;--panel2:#1b202b;--panel3:#222836;--line:#262c3a;--line2:#323a4c;
@@ -240,6 +242,109 @@ tr:hover .tagplus{opacity:1}
 .pk-sw{display:flex;gap:4px}
 .pk-sw i{width:18px;height:18px;border-radius:50%;cursor:pointer;border:2px solid transparent}
 .pk-sw i.on{border-color:#fff}
+
+/* ===================== MATTE BLACK THEME ===================== */
+:root{
+  --bg:#050505;--panel:#111112;--panel2:#18181a;--panel3:#222225;--line:#1f1f22;--line2:#2c2c30;
+  --text:#ecece8;--muted:#8d8d93;--dim:#5c5c62;--accent:#c8ff2e;--accent2:#c8ff2e;--ok:#3dff7a;--bad:#ff2e63;
+  --cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--r:22px;
+}
+body{background:var(--bg);font-family:"Inter Tight","Segoe UI",system-ui,sans-serif;letter-spacing:-.005em}
+/* floating bento layout */
+.top{height:64px;margin:10px 10px 0;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+.layout{height:calc(100% - 74px);gap:10px;padding:10px}
+.side,.main,.right{border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.side{padding:14px 10px}
+.right{background:transparent;border:0;padding:0}
+.main{position:relative;isolation:isolate}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h4,.side-head{font-family:var(--cond);font-size:13px;letter-spacing:.14em;color:var(--muted);font-weight:600}
+.card h4 .dim{color:var(--dim)}
+/* brand + tabs */
+.logo{background:var(--accent);color:#050505;border-radius:10px;box-shadow:0 0 22px rgba(200,255,46,.25)}
+.brand{font-family:var(--cond);font-size:20px;letter-spacing:.02em}
+.brand b{font-weight:600}
+.tabs{background:#0a0a0b;border-radius:14px;border-color:var(--line)}
+.tab{border-radius:10px;font-weight:600}
+.tab.on{background:var(--panel3)}
+.tab.on .n{background:var(--accent);color:#050505}
+/* buttons */
+.btn{border-radius:999px;border-color:var(--line2);background:var(--panel2);font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#050505;box-shadow:0 0 0 0 rgba(200,255,46,0);transition:box-shadow .2s}
+.btn.primary:hover{background:#d8ff5c;box-shadow:0 0 24px rgba(200,255,46,.35)}
+.btn.ghost{border-color:var(--line2)}
+.share{border-radius:999px;border-color:var(--line2)}
+.me{border-radius:999px;background:var(--panel2);border-color:var(--line2)}
+input,select,textarea{background:#0b0b0c;border-color:var(--line2);border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.filters select,.filters input{border-radius:999px;padding-left:14px}
+/* sidebar */
+.g{border-radius:14px;padding:9px 10px}
+.g.on{background:var(--panel3);box-shadow:inset 3px 0 0 var(--accent)}
+.g .badge{background:var(--panel3)}
+.g .badge.hot{background:rgba(255,46,99,.15);color:#ff7a9c}
+/* header */
+.main-head{padding:22px 24px 8px;position:relative}
+.main-head h1{font-family:var(--cond);font-size:34px;font-weight:600;letter-spacing:.01em;line-height:1.05;text-transform:uppercase}
+.main-head .meta{font-size:12.5px}
+.filters,.table-wrap{position:relative}
+.filters{padding:10px 24px}
+.table-wrap{padding:0 24px 24px}
+/* faded game background art */
+#mainBg{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:center/cover no-repeat;opacity:0;transition:opacity .5s;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.15) 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.15) 100%)}
+#mainBg.on{opacity:.16;filter:saturate(.8)}
+#mainBg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 70% 0%,transparent 0%,rgba(17,17,18,.7) 70%)}
+.coverprev{width:150px;height:84px;border-radius:12px;background:#0b0b0c center/cover no-repeat;border:1px solid var(--line2);display:inline-grid;place-items:center;color:var(--dim);font-size:12px}
+/* table */
+.grid th{background:transparent;backdrop-filter:blur(10px);font-family:var(--cond);font-size:12.5px;letter-spacing:.14em;color:var(--dim);border-bottom-color:var(--line2)}
+.grid td{border-bottom-color:var(--line)}
+.grid tbody tr:hover td{background:rgba(255,255,255,.025)}
+.prbar i{border-radius:3px;box-shadow:0 0 10px currentColor}
+.t-title{font-weight:600}
+.t-fix{color:#9dffb9}
+.chip{border-radius:999px;padding:2px 10px;background:color-mix(in srgb,var(--c) 12%,#0b0b0c);border-color:color-mix(in srgb,var(--c) 30%,transparent);color:color-mix(in srgb,var(--c) 75%,#fff)}
+.ticon{width:12px;height:12px;flex:none;display:inline-grid;place-items:center}
+.ticon.g{font-size:11px;line-height:1;width:auto}
+select.pill{background-color:color-mix(in srgb,var(--c) 12%,#0b0b0c);border-color:color-mix(in srgb,var(--c) 38%,transparent);color:color-mix(in srgb,var(--c) 80%,#fff)}
+/* calendar */
+.cal-head .mo{white-space:nowrap;font-family:var(--cond);font-size:22px;font-weight:500;text-transform:uppercase;letter-spacing:.02em}
+.cal-head button{border-radius:999px}
+.day{border-radius:10px;font-family:var(--cond);font-size:15px}
+.day.has{background:var(--panel2)}
+.day.today{border-color:var(--line2);color:var(--accent)}
+.day.sel{background:var(--accent)!important;color:#050505}
+.day.sel .cnt{color:#050505}
+.day .cnt{color:var(--accent);font-family:var(--cond)}
+/* overview card: big condensed figures + glowing band */
+.hero{display:flex;align-items:flex-end;gap:12px;margin:4px 0 14px;cursor:pointer}
+.hero-n{font-family:var(--cond);font-size:72px;font-weight:500;line-height:.82;letter-spacing:-.02em}
+.hero-n sup{font-size:26px;vertical-align:top;margin-left:2px;color:var(--muted)}
+.hero-l{font-size:12.5px;color:var(--muted);line-height:1.25;padding-bottom:4px}
+.band{position:relative;height:48px;border-radius:16px;background:#0b0b0c;border:1px solid var(--line2);overflow:hidden;margin-bottom:12px}
+.band i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:16px;box-shadow:0 0 28px rgba(200,255,46,.45)}
+.band-t{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 14px;font-size:11px;color:var(--muted);mix-blend-mode:difference}
+.band-t b{font-family:var(--cond);font-size:18px;font-weight:600;color:#fff;margin-right:3px}
+.stats{gap:10px}
+.stat{background:#0b0b0c;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat .l{display:flex;align-items:center;gap:6px;font-size:11.5px}
+.stat .l i{width:7px;height:7px;border-radius:50%}
+.stat .v{font-family:var(--cond);font-size:40px;font-weight:500;line-height:1;margin-top:6px}
+.stat .v.hot{color:#ff2e63;text-shadow:0 0 18px rgba(255,46,99,.45)}
+.deprow{padding:6px 0}
+/* modals, gate, toasts */
+.backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+.modal{background:var(--panel);border-color:var(--line2);border-radius:24px}
+.m-head h2{font-family:var(--cond);font-size:24px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.pk-menu{background:var(--panel2);border-radius:14px}
+.pk-plus{border-color:var(--accent);color:var(--accent);border-radius:999px}
+.pk-plus:hover{background:rgba(200,255,46,.08)}
+.pk-new{background:#0b0b0c;border-radius:14px}
+.toast{border-radius:999px;background:var(--panel3)}
+#gate{background:radial-gradient(circle at 50% 30%,#141414,#050505 70%)}
+.gate-card{border-radius:28px;background:var(--panel)}
+.gate-card h2{font-family:var(--cond);font-size:28px;font-weight:600;text-transform:uppercase}
+.tagplus{border-radius:999px}
 </style>
 </head>
 <body>
@@ -262,6 +367,7 @@ tr:hover .tagplus{opacity:1}
     <div id="gameList"></div>
   </aside>
   <main class="main">
+    <div id="mainBg"></div>
     <div class="main-head" id="mainHead"></div>
     <div class="filters">
       <input id="fQ" placeholder="Search issues, fixes, people…">
@@ -296,9 +402,9 @@ const PRIOS=['Critical','High','Medium','Low'];
 const STATUSES=['Open','In Progress','Fixed','Verified',"Won't Fix"];
 const ACTIVE=['Open','In Progress'];
 const DONE=['Fixed','Verified'];
-const PRIO_C={Critical:'#ef4444',High:'#f97316',Medium:'#eab308',Low:'#64748b'};
-const STAT_C={'Open':'#4f8cff','In Progress':'#a855f7','Fixed':'#22c55e','Verified':'#14b8a6',"Won't Fix":'#64748b'};
-const PALETTE=['#4f8cff','#22c55e','#f59e0b','#ef4444','#a855f7','#14b8a6','#ec4899','#84cc16','#f97316','#64748b'];
+const PRIO_C={Critical:'#ff2e63',High:'#ff6a1a',Medium:'#f5e642',Low:'#8a8f98'};
+const STAT_C={'Open':'#7cc4ff','In Progress':'#f5e642','Fixed':'#3dff7a','Verified':'#2ee6c8',"Won't Fix":'#8a8f98'};
+const PALETTE=['#c8ff2e','#3dff7a','#f5e642','#ff6a1a','#ff2e63','#7cc4ff','#2ee6c8','#b98cff','#ff8ad8','#8a8f98'];
 const LIST_LABEL={deps:'Technical dependencies',categories:'Categories'};
 
 const $=s=>document.querySelector(s);
@@ -409,7 +515,8 @@ async function applyOp(o){
   if(t==='game.save'){
     const g=o.game,ex=g.id&&gameById(g.id),id=ex?g.id:newId('games');
     await setDoc(doc(db,'games',id),{name:clip(g.name,120)||'Untitled game',platform:g.platform==='Mobile'?'Mobile':'PC',build:clip(g.build,60),
-      date:validDate(g.date),notes:clip(g.notes,4000),icon:/^data:image\/(png|jpeg|webp);base64,/.test(g.icon||'')&&g.icon.length<300000?g.icon:'',createdAt:ex?.createdAt||nowIso(),updatedAt:nowIso(),updatedBy:user});
+      date:validDate(g.date),notes:clip(g.notes,4000),icon:/^data:image\/(png|jpeg|webp);base64,/.test(g.icon||'')&&g.icon.length<300000?g.icon:'',
+      cover:/^data:image\/(png|jpeg|webp);base64,/.test(g.cover||'')&&g.cover.length<750000?g.cover:'',createdAt:ex?.createdAt||nowIso(),updatedAt:nowIso(),updatedBy:user});
     return {id};
   }
   if(t==='game.delete'){
@@ -459,7 +566,21 @@ async function applyOp(o){
 const games=(p=S.platform)=>S.data.games.filter(g=>g.platform===p).sort((a,b)=>a.name.localeCompare(b.name));
 const gameById=id=>S.data.games.find(g=>g.id===id);
 const item=(list,id)=>S.data.lists[list].find(x=>x.id===id);
-const chip=it=>it?`<span class="chip" style="--c:${esc(it.color)}">${esc(it.label)}</span>`:'';
+// brand logos for common tech tags (matched from the tag text; served by the Simple Icons CDN)
+const BRAND=[[/unreal/,'unrealengine'],[/unity/,'unity'],[/godot/,'godotengine'],[/android/,'android'],[/ios|xcode|apple|mac\s?os/,'apple'],
+  [/vulkan/,'vulkan'],[/steam/,'steam'],[/google play|play store|play services/,'googleplay'],[/firebase/,'firebase'],[/xbox/,'xbox'],
+  [/playstation|ps5|ps4/,'playstation'],[/nintendo|switch/,'nintendoswitch'],[/opengl/,'opengl'],[/nvidia|dlss/,'nvidia'],[/\bamd\b|fsr/,'amd'],
+  [/meta|oculus|quest/,'meta'],[/blender/,'blender'],[/github/,'github'],[/\bgit\b/,'git'],[/webgl|webgpu/,'webgl'],[/epic/,'epicgames'],
+  [/photon/,'photon'],[/playfab/,'playfab'],[/admob|google ads/,'googleads'],[/unity ads/,'unity'],[/discord/,'discord'],[/twitch/,'twitch']];
+const GLYPH=[[/directx|dx1[12]|windows/,'⊞'],[/network|netcode|multiplayer|server|online/,'⇄'],[/audio|fmod|wwise|sound/,'♪'],[/physx|physics/,'⚙'],[/ui|ux/,'▣']];
+function tagIcon(it){
+  const l=String(it.label).toLowerCase();
+  const b=BRAND.find(([re])=>re.test(l));
+  if(b)return `<img class="ticon" src="https://cdn.simpleicons.org/${b[1]}/${String(it.color||'#ffffff').replace('#','')}" alt="" loading="lazy" onerror="this.remove()">`;
+  const g=GLYPH.find(([re])=>re.test(l));
+  return g?`<span class="ticon g">${g[1]}</span>`:'';
+}
+const chip=it=>it?`<span class="chip" style="--c:${esc(it.color)}">${tagIcon(it)}${esc(it.label)}</span>`:'';
 function scope(){
   const ids=new Set(games().map(g=>g.id));
   return S.data.entries.filter(e=>ids.has(e.gameId)&&(S.game==='all'||e.gameId===S.game));
@@ -507,6 +628,8 @@ function renderSide(){
 }
 function renderHead(){
   const g=S.game!=='all'&&gameById(S.game);
+  const bg=$('#mainBg'),url=g&&g.cover?`url("${g.cover}")`:'';
+  if(bg.dataset.u!==url){bg.dataset.u=url;bg.style.backgroundImage=url;bg.classList.toggle('on',!!url)}
   const n=scope().length;
   if(g){
     $('#mainHead').innerHTML=`${gameIcon(g,64)}<div class="grow"><h1>${esc(g.name)}</h1>
@@ -580,14 +703,13 @@ function renderStats(){
   const done=n(DONE),pct=es.length?Math.round(done/es.length*100):0;
   const depc={};es.filter(e=>ACTIVE.includes(e.status)).forEach(e=>e.deps.forEach(d=>depc[d]=(depc[d]||0)+1));
   const top=Object.entries(depc).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  $('#stats').innerHTML=`<h4>Overview · ${S.game==='all'?'All '+S.platform:esc(gameById(S.game)?.name)}</h4>
+  $('#stats').innerHTML=`<h4>Overview <span class="dim">· ${S.game==='all'?'All '+S.platform:esc(gameById(S.game)?.name)}</span></h4>
+    <div class="hero" data-stat="__done"><div class="hero-n">${pct}<sup>%</sup></div><div class="hero-l">fixed or<br>verified</div></div>
+    <div class="band"><i style="width:${Math.max(pct,0)}%"></i><div class="band-t"><span><b>${done}</b> fixed</span><span><b>${n(ACTIVE)}</b> open</span><span><b>${es.length}</b> total</span></div></div>
     <div class="stats">
-      <div class="stat" data-stat="__active"><div class="v" style="color:#7aa2ff">${n(ACTIVE)}</div><div class="l">Open + in progress</div></div>
-      <div class="stat" data-stat="crit"><div class="v" style="color:#f87171">${crit}</div><div class="l">Critical still open</div></div>
-      <div class="stat" data-stat="__done"><div class="v" style="color:#4ade80">${done}</div><div class="l">Fixed / verified</div></div>
-      <div class="stat" data-stat=""><div class="v">${es.length}</div><div class="l">Total entries</div></div>
+      <div class="stat" data-stat="__active"><div class="l"><i style="background:#7cc4ff"></i>Open + in progress</div><div class="v">${n(ACTIVE)}</div></div>
+      <div class="stat" data-stat="crit"><div class="l"><i style="background:#ff2e63"></i>Critical open</div><div class="v ${crit?'hot':''}">${crit}</div></div>
     </div>
-    <div class="prog"><i style="width:${pct}%"></i></div><div class="hint">${pct}% of entries fixed or verified</div>
     ${top.length?`<h4 style="margin-top:16px">Open issues by dependency</h4>${top.map(([id,c])=>`<div class="deprow" data-dep="${id}">${chip(item('deps',id))}<span class="n">${c}</span></div>`).join('')}`:''}`;
 }
 
@@ -682,14 +804,15 @@ function gameIcon(g,size=28){
   if(g.icon)return `<img class="gicon wide" src="${esc(g.icon)}" alt="" style="height:${size}px;max-width:${Math.round(size*2.6)}px;border-radius:${Math.round(size*.16)}px">`;
   return `<span class="gicon" style="${st};background:${hashColor(g.name)};font-size:${Math.round(size*.4)}px">${esc(initials(g.name))}</span>`;
 }
-function resizeIcon(file){
+const resizeIcon=file=>resizeImage(file,400,160,.9);
+function resizeImage(file,maxW,maxH,q){
   return new Promise((res,rej)=>{
     const img=new Image(),url=URL.createObjectURL(file);
-    img.onload=()=>{ // keep the whole image (no crop): fit inside 400×160
-      const k=Math.min(1,400/img.width,160/img.height),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
+    img.onload=()=>{ // keep the whole image (no crop): fit inside maxW×maxH
+      const k=Math.min(1,maxW/img.width,maxH/img.height),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
       const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';
       x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
-      let out=c.toDataURL('image/webp',.9);if(!out.startsWith('data:image/webp'))out=c.toDataURL('image/png');res(out)};
+      let out=c.toDataURL('image/webp',q);if(!out.startsWith('data:image/webp'))out=c.toDataURL('image/jpeg',q);res(out)};
     img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad image'))};img.src=url;
   });
 }
@@ -710,6 +833,8 @@ function openGame(g){
     <div class="field span2">Game icon<div class="iconpick"><span id="gIconPrev"></span>
       <button class="btn sm" id="gIconUp">⬆ Upload icon</button><button class="btn ghost sm" id="gIconRm">Remove</button>
       <span class="hint">PNG / JPG / WebP, any shape. Wide logos are kept whole.</span><input type="file" id="gIconFile" accept="image/*" hidden></div></div>
+    <div class="field span2">Background image <span class="hint">· shown large and faded behind this game's list (key art, screenshot…)</span><div class="iconpick"><span id="gCoverPrev" class="coverprev"></span>
+      <button class="btn sm" id="gCoverUp">⬆ Upload background</button><button class="btn ghost sm" id="gCoverRm">Remove</button><input type="file" id="gCoverFile" accept="image/*" hidden></div></div>
     ${field('Game name',`<input id="gName" value="${esc(d.name)}" placeholder="e.g. Neon Drift">`,'span2')}
     ${field('Platform',`<select id="gPlat"><option value="PC" ${d.platform==='PC'?'selected':''}>🖥 PC game</option><option value="Mobile" ${d.platform==='Mobile'?'selected':''}>📱 Mobile game</option></select>`)}
     ${field('Date registered',`<input type="date" id="gDate" value="${d.date}">`)}
@@ -726,6 +851,12 @@ function openGame(g){
   m.querySelector('#gIconRm').onclick=()=>{d.icon='';prev()};
   m.querySelector('#gIconFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;
     try{d.icon=await resizeIcon(f);prev()}catch(e){toast('Could not read that image',true)}};
+  const cprev=()=>{m.querySelector('#gCoverPrev').style.backgroundImage=d.cover?`url("${d.cover}")`:'';m.querySelector('#gCoverPrev').textContent=d.cover?'':'None';m.querySelector('#gCoverRm').hidden=!d.cover};
+  cprev();
+  m.querySelector('#gCoverUp').onclick=()=>m.querySelector('#gCoverFile').click();
+  m.querySelector('#gCoverRm').onclick=()=>{d.cover='';cprev()};
+  m.querySelector('#gCoverFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;
+    try{let out=await resizeImage(f,1600,900,.72);if(out.length>700000)out=await resizeImage(f,1100,620,.6);d.cover=out;cprev()}catch(e){toast('Could not read that image',true)}};
   const save=async()=>{
     const game={...d,name:m.querySelector('#gName').value,platform:m.querySelector('#gPlat').value,date:m.querySelector('#gDate').value||todayIso(),build:m.querySelector('#gBuild').value,notes:m.querySelector('#gNotes').value};
     if(!game.name.trim()){toast('Give the game a name',true);return}
@@ -854,12 +985,12 @@ function picker(el,{list,multi,value,placeholder}){
     <div class="pk-new" hidden><input class="pk-nname" placeholder="New tag name, e.g. PhysX 5"><div class="pk-sw"></div><button type="button" class="btn primary sm pk-nadd">Add</button><button type="button" class="btn ghost sm pk-ncancel">✕</button></div>
     <div class="pk-menu" hidden></div>`;
   const chipsEl=el.querySelector('.chips'),inp=el.querySelector('input'),menu=el.querySelector('.pk-menu');
-  const drawChips=()=>{chipsEl.innerHTML=sel.map(id=>{const it=item(list,id);return it?`<span class="chip" style="--c:${esc(it.color)}">${esc(it.label)}<b data-rm="${id}" title="Remove">×</b></span>`:''}).join('');inp.placeholder=sel.length?(multi?'Add more…':''):placeholder};
+  const drawChips=()=>{chipsEl.innerHTML=sel.map(id=>{const it=item(list,id);return it?`<span class="chip" style="--c:${esc(it.color)}">${tagIcon(it)}${esc(it.label)}<b data-rm="${id}" title="Remove">×</b></span>`:''}).join('');inp.placeholder=sel.length?(multi?'Add more…':''):placeholder};
   const opts=()=>{const q=inp.value.trim().toLowerCase();const all=S.data.lists[list];
     return {items:all.filter(it=>it.label.toLowerCase().includes(q)),q,exact:all.some(it=>it.label.toLowerCase()===q)}};
   const drawMenu=()=>{const {items,q,exact}=opts();const addable=q&&!exact;
     const total=items.length+(addable?1:0);hi=Math.max(0,Math.min(hi,total-1));
-    menu.innerHTML=items.map((it,i)=>`<div class="pk-opt ${i===hi?'hi':''} ${sel.includes(it.id)?'on':''}" data-id="${it.id}"><span class="dot" style="background:${esc(it.color)}"></span>${esc(it.label)}</div>`).join('')+
+    menu.innerHTML=items.map((it,i)=>`<div class="pk-opt ${i===hi?'hi':''} ${sel.includes(it.id)?'on':''}" data-id="${it.id}"><span class="dot" style="background:${esc(it.color)}"></span>${tagIcon(it)}${esc(it.label)}</div>`).join('')+
       (addable?`<div class="pk-opt add ${hi===items.length?'hi':''}" data-add>+ Add “${esc(inp.value.trim())}” to the list</div>`:'')+
       (!total?'<div class="pk-empty">Type to add the first option</div>':'');
     menu.hidden=false;menu.querySelector('.hi')?.scrollIntoView({block:'nearest'})};
