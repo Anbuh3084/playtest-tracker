@@ -225,6 +225,8 @@ body.offline .offline-bar{display:block}
 .acct-actions .btn{text-align:left}
 .gicon{display:inline-grid;place-items:center;flex:none;object-fit:cover;color:#0e1016;font-weight:800;line-height:1;background:var(--panel3)}
 .main-head .gicon{margin-top:2px}
+.gicon.wide{width:auto;object-fit:contain;background:transparent}
+.g .gicon.wide{max-width:64px!important}
 .iconpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:400}
 .tagplus{width:22px;height:20px;border-radius:999px;border:1px dashed var(--line2);background:transparent;color:var(--muted);font-size:13px;line-height:1;padding:0;opacity:.55}
 tr:hover .tagplus{opacity:1}
@@ -507,7 +509,7 @@ function renderHead(){
   const g=S.game!=='all'&&gameById(S.game);
   const n=scope().length;
   if(g){
-    $('#mainHead').innerHTML=`${gameIcon(g,52)}<div class="grow"><h1>${esc(g.name)}</h1>
+    $('#mainHead').innerHTML=`${gameIcon(g,64)}<div class="grow"><h1>${esc(g.name)}</h1>
       <div class="meta"><span>${g.platform==='PC'?'🖥 PC':'📱 Mobile'}</span>${g.build?`<span>Build ${esc(g.build)}</span>`:''}<span>Registered ${fmtDate(g.date)}</span><span>${n} entr${n===1?'y':'ies'}</span></div>
       ${g.notes?`<div class="notes">${esc(g.notes)}</div>`:''}</div>
       <button class="btn ghost sm" data-edit="${g.id}">✎ Edit game</button>`;
@@ -677,15 +679,16 @@ function openEntry(e){
 function gameIcon(g,size=28){
   if(!g)return '';
   const st=`width:${size}px;height:${size}px;border-radius:${Math.round(size*.24)}px`;
-  if(g.icon)return `<img class="gicon" src="${esc(g.icon)}" alt="" style="${st}">`;
+  if(g.icon)return `<img class="gicon wide" src="${esc(g.icon)}" alt="" style="height:${size}px;max-width:${Math.round(size*2.6)}px;border-radius:${Math.round(size*.16)}px">`;
   return `<span class="gicon" style="${st};background:${hashColor(g.name)};font-size:${Math.round(size*.4)}px">${esc(initials(g.name))}</span>`;
 }
 function resizeIcon(file){
   return new Promise((res,rej)=>{
     const img=new Image(),url=URL.createObjectURL(file);
-    img.onload=()=>{const S2=128,c=document.createElement('canvas');c.width=c.height=S2;const x=c.getContext('2d');
-      const s=Math.min(img.width,img.height);x.imageSmoothingQuality='high';
-      x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,S2,S2);URL.revokeObjectURL(url);
+    img.onload=()=>{ // keep the whole image (no crop): fit inside 400×160
+      const k=Math.min(1,400/img.width,160/img.height),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
+      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+      x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
       let out=c.toDataURL('image/webp',.9);if(!out.startsWith('data:image/webp'))out=c.toDataURL('image/png');res(out)};
     img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad image'))};img.src=url;
   });
@@ -706,7 +709,7 @@ function openGame(g){
   <div class="m-body form">
     <div class="field span2">Game icon<div class="iconpick"><span id="gIconPrev"></span>
       <button class="btn sm" id="gIconUp">⬆ Upload icon</button><button class="btn ghost sm" id="gIconRm">Remove</button>
-      <span class="hint">PNG / JPG / WebP. It's resized to 128×128 automatically.</span><input type="file" id="gIconFile" accept="image/*" hidden></div></div>
+      <span class="hint">PNG / JPG / WebP, any shape. Wide logos are kept whole.</span><input type="file" id="gIconFile" accept="image/*" hidden></div></div>
     ${field('Game name',`<input id="gName" value="${esc(d.name)}" placeholder="e.g. Neon Drift">`,'span2')}
     ${field('Platform',`<select id="gPlat"><option value="PC" ${d.platform==='PC'?'selected':''}>🖥 PC game</option><option value="Mobile" ${d.platform==='Mobile'?'selected':''}>📱 Mobile game</option></select>`)}
     ${field('Date registered',`<input type="date" id="gDate" value="${d.date}">`)}
