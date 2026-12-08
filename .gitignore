@@ -8,3 +8,5 @@ playtest_data.json
 playtest_data.json.*
 backups/
 tracker_settings.json
+share/
+firebase-debug.log
