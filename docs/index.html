@@ -291,10 +291,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .filters{padding:10px 24px}
 .table-wrap{padding:0 24px 24px}
 /* faded game background art */
-#mainBg{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:center/cover no-repeat;opacity:0;transition:opacity .5s;
-  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.15) 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.15) 100%)}
-#mainBg.on{opacity:.16;filter:saturate(.8)}
-#mainBg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 70% 0%,transparent 0%,rgba(17,17,18,.7) 70%)}
+.list-area{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;isolation:isolate}
+.list-area .table-wrap{flex:1}
+/* whole image, fitted inside the list area (no stretching), softly faded at the edges */
+#mainBg{position:absolute;inset:8px 24px 24px;z-index:-1;pointer-events:none;background:center/contain no-repeat;opacity:0;transition:opacity .5s;
+  -webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
+#mainBg.on{opacity:.4}
 .coverprev{width:150px;height:84px;border-radius:12px;background:#0b0b0c center/cover no-repeat;border:1px solid var(--line2);display:inline-grid;place-items:center;color:var(--dim);font-size:12px}
 /* table */
 .grid th{background:transparent;backdrop-filter:blur(10px);font-family:var(--cond);font-size:12.5px;letter-spacing:.14em;color:var(--dim);border-bottom-color:var(--line2)}
@@ -367,7 +369,6 @@ select.pill{background-color:color-mix(in srgb,var(--c) 12%,#0b0b0c);border-colo
     <div id="gameList"></div>
   </aside>
   <main class="main">
-    <div id="mainBg"></div>
     <div class="main-head" id="mainHead"></div>
     <div class="filters">
       <input id="fQ" placeholder="Search issues, fixes, people…">
@@ -380,10 +381,11 @@ select.pill{background-color:color-mix(in srgb,var(--c) 12%,#0b0b0c);border-colo
       <button class="btn ghost" id="csvBtn" title="Download the rows shown as CSV (opens in Excel / Google Sheets)">⬇ Export CSV</button>
       <button class="btn primary" id="addEntryBtn">+ New entry</button>
     </div>
+    <div class="list-area"><div id="mainBg"></div>
     <div class="table-wrap">
       <table class="grid"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
       <div id="empty"></div>
-    </div>
+    </div></div>
   </main>
   <aside class="right" id="right">
     <div class="card" id="calendar"></div>
