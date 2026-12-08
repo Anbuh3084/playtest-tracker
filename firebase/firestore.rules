@@ -1,0 +1,38 @@
+rules_version = '2';
+// Chillout Playtest Tracker: only Google accounts listed in /members can read or write.
+// The very first person to sign in (while nobody owns the tracker) can claim ownership.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+    function me() { return request.auth.token.email.lower(); }
+    function memberPath() { return /databases/$(database)/documents/members/$(me()); }
+    function ownerPath() { return /databases/$(database)/documents/meta/owner; }
+    function isMember() { return signedIn() && exists(memberPath()); }
+    function isOwner() { return isMember() && get(memberPath()).data.role == 'owner'; }
+
+    match /members/{email} {
+      allow read: if isMember() || (signedIn() && email == me());
+      allow write: if isOwner();
+      // first-time setup: claim ownership together with /meta/owner
+      allow create: if signedIn() && email == me()
+        && request.resource.data.role == 'owner'
+        && !exists(ownerPath())
+        && getAfter(ownerPath()).data.email == me();
+    }
+
+    match /meta/owner {
+      allow read: if signedIn();
+      allow create: if signedIn() && !exists(ownerPath())
+        && request.resource.data.email == me()
+        && existsAfter(memberPath());
+      allow update, delete: if false;
+    }
+
+    match /meta/lists { allow read, write: if isMember(); }
+    match /games/{id} { allow read, write: if isMember(); }
+    match /entries/{id} { allow read, write: if isMember(); }
+  }
+}

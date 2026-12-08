@@ -1,0 +1,10 @@
+# build output and local-only files (never published)
+dist/
+build/
+__pycache__/
+*.spec
+*.log
+playtest_data.json
+playtest_data.json.*
+backups/
+tracker_settings.json

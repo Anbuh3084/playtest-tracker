@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chillout Playtest Tracker</title>
+<style>
+:root{
+  --bg:#0e1016;--panel:#151922;--panel2:#1b202b;--panel3:#222836;--line:#262c3a;--line2:#323a4c;
+  --text:#e7eaf1;--muted:#8a92a6;--dim:#5f6779;--accent:#7c8cff;--accent2:#5b6cf0;
+  --ok:#22c55e;--bad:#ef4444;--r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.grow{flex:1}
+.btn{border:1px solid var(--line2);background:var(--panel2);border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--panel3)}
+.btn.primary{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.btn.primary:hover{background:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.ghost:hover{background:var(--panel2)}
+.btn.danger{background:transparent;border-color:#5a2a2a;color:#f87171}
+.btn.danger:hover{background:#2a1515}
+.btn.sm{padding:4px 9px;font-size:12px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical}
+input[type=date]{color-scheme:dark}
+select option{background:var(--panel2);color:var(--text)}
+
+/* top bar */
+.top{height:58px;display:flex;align-items:center;gap:18px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;white-space:nowrap}
+.brand b{font-weight:800}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#7c8cff,#22d3ee);display:grid;place-items:center;font-size:13px;color:#0e1016;font-weight:900}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.tab{border:0;background:transparent;padding:6px 14px;border-radius:7px;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
+.tab.on{background:var(--panel3);color:var(--text)}
+.tab .n{font-size:11px;background:var(--panel2);border-radius:999px;padding:0 7px;color:var(--muted)}
+.tab.on .n{background:var(--accent2);color:#fff}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.share{border:1px dashed var(--line2);background:transparent;border-radius:8px;padding:6px 10px;color:var(--muted);font-size:12px}
+.share:hover{color:var(--text);border-color:var(--accent)}
+.online{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#0e1016;margin-left:-6px;border:2px solid var(--panel)}
+.online .av:first-child{margin-left:0}
+.conn{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.conn.off{background:var(--bad)}
+.me{border:1px solid var(--line2);background:var(--panel2);border-radius:999px;padding:4px 12px 4px 4px;display:flex;align-items:center;gap:8px;font-size:13px}
+.me .av{margin:0;border:0}
+
+/* layout */
+.layout{display:grid;grid-template-columns:250px 1fr 310px;height:calc(100% - 58px)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:12px 10px}
+.side-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 10px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.g{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--muted)}
+.g:hover{background:var(--panel2);color:var(--text)}
+.g.on{background:var(--panel3);color:var(--text)}
+.g .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.g .sub{font-size:11px;color:var(--dim);font-weight:400}
+.g .badge{font-size:11px;border-radius:999px;padding:0 7px;background:var(--panel2);color:var(--muted)}
+.g .badge.hot{background:#3a1d1d;color:#fca5a5}
+.g .ed{opacity:0;border:0;background:transparent;color:var(--muted);padding:0 2px}
+.g:hover .ed{opacity:1}
+.g .ed:hover{color:var(--text)}
+.side .sep{height:1px;background:var(--line);margin:8px 4px}
+.side-empty{padding:14px 10px;color:var(--dim);font-size:13px}
+
+.main{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.main-head{padding:16px 20px 6px;display:flex;align-items:flex-start;gap:14px}
+.main-head h1{margin:0;font-size:21px;font-weight:750;letter-spacing:-.01em}
+.main-head .meta{color:var(--muted);font-size:13px;margin-top:2px;display:flex;gap:12px;flex-wrap:wrap}
+.main-head .notes{color:var(--muted);font-size:12.5px;margin-top:6px;max-width:760px;white-space:pre-wrap}
+.filters{display:flex;gap:8px;align-items:center;padding:10px 20px;flex-wrap:wrap}
+.filters input{width:210px}
+.filters select{width:auto;min-width:118px}
+.datechip{display:inline-flex;gap:6px;align-items:center;background:#20264a;border:1px solid #39407a;color:#c7ceff;border-radius:999px;padding:4px 6px 4px 11px;font-size:12px;font-weight:600}
+.datechip button{border:0;background:#39407a;color:#fff;border-radius:50%;width:18px;height:18px;line-height:16px;padding:0;font-size:12px}
+.table-wrap{flex:1;overflow:auto;padding:0 20px 20px}
+table.grid{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.grid th{position:sticky;top:0;z-index:2;background:var(--bg);text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;user-select:none}
+.grid th.sortable{cursor:pointer}
+.grid th.sortable:hover{color:var(--text)}
+.grid td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.grid tbody tr{cursor:pointer}
+.grid tbody tr:hover td{background:var(--panel)}
+.grid tr.done td{opacity:.62}
+.grid tr.done td.keep{opacity:1}
+.prbar{width:4px;padding:0!important}
+.prbar i{display:block;width:4px;min-height:34px;height:100%;border-radius:2px}
+.t-title{font-weight:600;color:var(--text)}
+td.c-title{min-width:250px}
+td.c-fix{min-width:170px}
+.t-sub{color:var(--dim);font-size:12px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:420px}
+.t-fix{color:#86efac;font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:260px}
+.nowrap{white-space:nowrap}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;max-width:260px}
+.chip{--c:#888;display:inline-flex;align-items:center;gap:5px;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--c) 17%,transparent);color:color-mix(in srgb,var(--c) 62%,#fff);border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.chip b{cursor:pointer;opacity:.7;font-weight:700}
+.chip b:hover{opacity:1}
+select.pill{--c:#888;appearance:none;-webkit-appearance:none;width:auto;border-radius:999px;padding:2px 24px 2px 10px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid color-mix(in srgb,var(--c) 42%,transparent);background-color:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 62%,#fff);background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 13px) 55%,calc(100% - 9px) 55%;background-size:4px 4px;background-repeat:no-repeat}
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.empty h3{color:var(--text);margin:0 0 6px;font-size:17px}
+.empty .btn{margin-top:14px}
+
+/* right panel */
+.right{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h4{margin:0 0 10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cal-head{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.cal-head .mo{font-weight:700;font-size:15px;flex:1}
+.cal-head button{border:1px solid var(--line2);background:transparent;border-radius:7px;width:28px;height:28px;color:var(--muted)}
+.cal-head button.today{width:auto;padding:0 9px;font-size:12px;font-weight:600}
+.cal-head button:hover{color:var(--text);background:var(--panel3)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal .dow{font-size:10px;color:var(--dim);text-align:center;font-weight:700;padding-bottom:3px}
+.day{aspect-ratio:1/1.02;border-radius:7px;padding:3px 4px;font-size:11.5px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;border:1px solid transparent;position:relative}
+.day:hover{background:var(--panel3)}
+.day.out{opacity:.35}
+.day.has{background:var(--bg);color:var(--text)}
+.day.today{border-color:var(--accent)}
+.day.sel{background:var(--accent2)!important;color:#fff}
+.day .dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:auto}
+.day .dots i{width:6px;height:6px;border-radius:50%}
+.day .cnt{position:absolute;right:4px;top:3px;font-size:10px;font-weight:700;color:var(--accent)}
+.day.sel .cnt{color:#fff}
+.day .gm{position:absolute;right:3px;bottom:2px;font-size:9px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;cursor:pointer}
+.stat:hover{border-color:var(--line2)}
+.stat .v{font-size:21px;font-weight:750;line-height:1.1}
+.stat .l{font-size:11px;color:var(--muted)}
+.prog{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:12px 0 4px}
+.prog i{display:block;height:100%;background:var(--ok)}
+.deprow{display:flex;align-items:center;justify-content:space-between;padding:4px 0;cursor:pointer}
+.deprow:hover .chip{filter:brightness(1.25)}
+.deprow .n{font-size:12px;color:var(--muted)}
+
+/* modal */
+.backdrop{position:fixed;inset:0;background:rgba(4,6,10,.66);display:grid;place-items:center;z-index:50;padding:20px}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:14px;width:min(640px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.modal.wide{width:min(760px,100%)}
+.m-head{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.m-head h2{margin:0;font-size:17px;flex:1}
+.x{border:0;background:transparent;color:var(--muted);font-size:16px}
+.x:hover{color:var(--text)}
+.m-body{padding:18px 20px;overflow:auto}
+.m-foot{display:flex;align-items:center;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+.m-foot .meta{font-size:11.5px;color:var(--dim)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:13px 14px}
+.form .span2{grid-column:span 2}
+.field{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.field>input,.field>select,.field>textarea{font-weight:400;color:var(--text)}
+.hint{font-weight:400;color:var(--dim);font-size:11.5px}
+
+/* chip picker (sheets-style dropdown) */
+.picker{position:relative}
+.pk-box{display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:5px 8px;min-height:36px;cursor:text}
+.picker.focus .pk-box{border-color:var(--accent)}
+.pk-box input{border:0;background:transparent;padding:2px;flex:1;min-width:90px;width:auto;color:var(--text);font-weight:400}
+.pk-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;box-shadow:0 14px 40px rgba(0,0,0,.5);max-height:230px;overflow:auto;padding:4px}
+.pk-opt{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;color:var(--text);font-weight:500;cursor:pointer}
+.pk-opt.hi{background:var(--panel3)}
+.pk-opt.on::after{content:"✓";margin-left:auto;color:var(--accent)}
+.pk-opt.add{color:var(--accent)}
+.pk-empty{padding:8px 9px;color:var(--dim);font-weight:400}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+
+/* lists manager */
+.ltabs{display:flex;gap:4px;margin-bottom:14px}
+.lrow{display:flex;align-items:center;gap:8px;padding:5px 0}
+.lrow input[type=color]{width:32px;height:30px;padding:2px;border-radius:7px;flex:none;cursor:pointer}
+.lrow .lbl{flex:1}
+.lrow .use{font-size:11.5px;color:var(--dim);width:70px;text-align:right}
+.lrow .ib{border:1px solid var(--line2);background:transparent;border-radius:7px;width:30px;height:30px;color:var(--muted);flex:none}
+.lrow .ib:hover{color:var(--text);background:var(--panel3)}
+.lrow .ib.del:hover{color:#f87171;border-color:#5a2a2a}
+.ladd{display:flex;gap:8px;margin-top:10px}
+
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--panel3);border:1px solid var(--line2);padding:9px 16px;border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px;animation:tin .18s ease-out}
+.toast.err{background:#3a1717;border-color:#6b2727;color:#fecaca}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
+.offline-bar{display:none;background:#3a1717;color:#fecaca;text-align:center;font-size:12.5px;padding:5px}
+body.offline .offline-bar{display:block}
+
+@media (max-width:1200px){
+  .layout{grid-template-columns:220px 1fr}
+  .right{display:none}
+  .right.show{display:block;position:fixed;right:0;top:58px;bottom:0;width:310px;z-index:40;box-shadow:-20px 0 40px rgba(0,0,0,.4)}
+  #calToggle{display:inline-block!important}
+}
+@media (max-width:760px){
+  body{overflow:auto}
+  .top{flex-wrap:wrap;height:auto;padding:10px}
+  .layout{grid-template-columns:1fr;height:auto}
+  .side{border-right:0;border-bottom:1px solid var(--line);max-height:220px}
+  .brand>div:last-child,.share,.online{display:none}
+  .form{grid-template-columns:1fr}
+  .form .span2{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<div class="offline-bar">Can't reach the tracker server. Is the host PC still running the exe? Retrying…</div>
+<header class="top">
+  <div class="brand"><div class="logo">▶</div><div><b>Chillout</b> Playtest Tracker</div></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="top-right">
+    <button class="share" id="shareBtn" title="Copy the network link"></button>
+    <div class="online" id="online"></div>
+    <button class="btn ghost" id="calToggle" style="display:none">📅 Calendar</button>
+    <button class="btn ghost" id="listsBtn" title="Edit the dropdown options">⚙ Dropdown lists</button>
+    <button class="me" id="meBtn" title="Change your name"></button>
+  </div>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="side-head"><span id="sideTitle">Games</span><button class="btn sm" id="addGameBtn">+ Game</button></div>
+    <div id="gameList"></div>
+  </aside>
+  <main class="main">
+    <div class="main-head" id="mainHead"></div>
+    <div class="filters">
+      <input id="fQ" placeholder="Search issues, fixes, people…">
+      <select id="fStatus"></select>
+      <select id="fPriority"></select>
+      <select id="fCat"></select>
+      <select id="fDep"></select>
+      <span id="fDate"></span>
+      <div class="grow"></div>
+      <button class="btn ghost" id="csvBtn" title="Download the rows shown as CSV (opens in Excel / Google Sheets)">⬇ Export CSV</button>
+      <button class="btn primary" id="addEntryBtn">+ New entry</button>
+    </div>
+    <div class="table-wrap">
+      <table class="grid"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+      <div id="empty"></div>
+    </div>
+  </main>
+  <aside class="right" id="right">
+    <div class="card" id="calendar"></div>
+    <div class="card" id="stats"></div>
+  </aside>
+</div>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<script>
+const PRIOS=['Critical','High','Medium','Low'];
+const STATUSES=['Open','In Progress','Fixed','Verified',"Won't Fix"];
+const ACTIVE=['Open','In Progress'];
+const DONE=['Fixed','Verified'];
+const PRIO_C={Critical:'#ef4444',High:'#f97316',Medium:'#eab308',Low:'#64748b'};
+const STAT_C={'Open':'#4f8cff','In Progress':'#a855f7','Fixed':'#22c55e','Verified':'#14b8a6',"Won't Fix":'#64748b'};
+const PALETTE=['#4f8cff','#22c55e','#f59e0b','#ef4444','#a855f7','#14b8a6','#ec4899','#84cc16','#f97316','#64748b'];
+const LIST_LABEL={deps:'Technical dependencies',categories:'Categories'};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayIso=()=>iso(new Date());
+const parseIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtDate=s=>s?parseIso(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
+const fmtStamp=s=>s?new Date(s).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const hashColor=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return PALETTE[Math.abs(h)%PALETTE.length]};
+const initials=s=>String(s||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+const S={
+  data:null,version:0,
+  platform:localStorage.pt_platform||'PC',
+  game:'all',
+  f:{q:'',status:'',priority:'',cat:'',dep:'',date:''},
+  sort:{key:'date',dir:-1},
+  cal:(()=>{const d=new Date();d.setDate(1);return d})(),
+  online:[],urls:[],
+  me:localStorage.pt_name||''
+};
+const CID=sessionStorage.pt_cid||(sessionStorage.pt_cid=Math.random().toString(36).slice(2,12));
+
+/* ---------- server sync ---------- */
+let polling=false;
+async function poll(){
+  if(polling)return; polling=true;
+  try{
+    const r=await fetch(`/api/state?v=${S.version}&cid=${CID}&who=${encodeURIComponent(S.me||'Guest')}`,{cache:'no-store'});
+    const j=await r.json();
+    document.body.classList.remove('offline');
+    S.online=j.online||[]; S.urls=j.urls||[];
+    if(j.data){S.data=j.data;S.version=j.version;renderAll()} else renderTop();
+  }catch(e){document.body.classList.add('offline')}
+  finally{polling=false}
+}
+async function op(o){
+  try{
+    const r=await fetch('/api/op',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...o,user:S.me||'Guest'})});
+    const j=await r.json();
+    if(!j.ok){toast(j.error||'Something went wrong',true);return null}
+    S.data=j.data;S.version=j.version;renderAll();
+    return j.result||{};
+  }catch(e){toast('Cannot reach the tracker server. Is the host PC still running it?',true);return null}
+}
+
+/* ---------- data helpers ---------- */
+const games=(p=S.platform)=>S.data.games.filter(g=>g.platform===p).sort((a,b)=>a.name.localeCompare(b.name));
+const gameById=id=>S.data.games.find(g=>g.id===id);
+const item=(list,id)=>S.data.lists[list].find(x=>x.id===id);
+const chip=it=>it?`<span class="chip" style="--c:${esc(it.color)}">${esc(it.label)}</span>`:'';
+function scope(){
+  const ids=new Set(games().map(g=>g.id));
+  return S.data.entries.filter(e=>ids.has(e.gameId)&&(S.game==='all'||e.gameId===S.game));
+}
+function filtered(){
+  const f=S.f,q=f.q.trim().toLowerCase();
+  const rows=scope().filter(e=>
+    (!f.status||(f.status==='__active'?ACTIVE.includes(e.status):f.status==='__done'?DONE.includes(e.status):e.status===f.status))&&
+    (!f.priority||(f.priority==='__hot'?['Critical','High'].includes(e.priority):e.priority===f.priority))&&
+    (!f.cat||e.category===f.cat)&&
+    (!f.dep||e.deps.includes(f.dep))&&
+    (!f.date||e.date===f.date)&&
+    (!q||[e.title,e.details,e.fix,e.reporter,e.assignee,e.build,gameById(e.gameId)?.name,item('categories',e.category)?.label,...e.deps.map(d=>item('deps',d)?.label)].join(' ').toLowerCase().includes(q)));
+  const k=S.sort.key,dir=S.sort.dir;
+  const val=e=>k==='priority'?PRIOS.indexOf(e.priority):k==='status'?STATUSES.indexOf(e.status):k==='game'?(gameById(e.gameId)?.name||'').toLowerCase():k==='title'?e.title.toLowerCase():e.date+'|'+e.createdAt;
+  return rows.sort((a,b)=>{const A=val(a),B=val(b);return (A<B?-1:A>B?1:0)*dir});
+}
+
+/* ---------- rendering ---------- */
+function renderAll(){
+  if(!S.data)return;
+  if(S.game!=='all'&&!games().some(g=>g.id===S.game))S.game='all';
+  renderTop();renderSide();renderHead();renderFilters();renderTable();renderCalendar();renderStats();
+}
+function renderTop(){
+  if(!S.data)return;
+  const c=p=>S.data.games.filter(g=>g.platform===p).length;
+  $('#tabs').innerHTML=[['PC','🖥  PC Games'],['Mobile','📱  Mobile Games']].map(([p,l])=>
+    `<button class="tab ${S.platform===p?'on':''}" data-p="${p}">${l}<span class="n">${c(p)}</span></button>`).join('');
+  const url=S.urls[0]||location.origin;
+  $('#shareBtn').textContent='🔗 '+url.replace(/^https?:\/\//,'');
+  $('#shareBtn').title='Click to copy. Anyone on the same network can open:\n'+(S.urls.length?S.urls.join('\n'):location.origin);
+  const others=S.online.filter(n=>n!==(S.me||'Guest'));
+  $('#online').innerHTML=`<span class="conn" title="Connected"></span>`+
+    (S.online.length?`<div style="display:flex">${S.online.slice(0,5).map(n=>`<span class="av" style="background:${hashColor(n)}" title="${esc(n)}">${esc(initials(n))}</span>`).join('')}</div>`:'')+
+    `<span>${S.online.length} online</span>`;
+  $('#online').title=S.online.join(', ');
+  $('#meBtn').innerHTML=`<span class="av" style="background:${hashColor(S.me||'Guest')}">${esc(initials(S.me||'G'))}</span>${esc(S.me||'Set name')}`;
+}
+function renderSide(){
+  const gs=games(),all=S.data.entries;
+  const openCount=id=>all.filter(e=>(id==='all'?gs.some(g=>g.id===e.gameId):e.gameId===id)&&ACTIVE.includes(e.status));
+  const row=(id,name,sub)=>{const o=openCount(id);const hot=o.some(e=>e.priority==='Critical');
+    return `<div class="g ${S.game===id?'on':''}" data-g="${id}"><div class="nm">${esc(name)}${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>
+      ${o.length?`<span class="badge ${hot?'hot':''}" title="${o.length} open">${o.length}</span>`:''}
+      ${id!=='all'?`<button class="ed" data-edit="${id}" title="Edit game">✎</button>`:''}</div>`};
+  $('#sideTitle').textContent=S.platform+' games';
+  $('#gameList').innerHTML=row('all','All '+S.platform+' games','')+'<div class="sep"></div>'+
+    (gs.length?gs.map(g=>row(g.id,g.name,[g.build,'Reg. '+fmtDate(g.date)].filter(Boolean).join(' · '))).join(''):
+      `<div class="side-empty">No ${S.platform} games yet.<br>Click <b>+ Game</b> to register one.</div>`);
+}
+function renderHead(){
+  const g=S.game!=='all'&&gameById(S.game);
+  const n=scope().length;
+  if(g){
+    $('#mainHead').innerHTML=`<div class="grow"><h1>${esc(g.name)}</h1>
+      <div class="meta"><span>${g.platform==='PC'?'🖥 PC':'📱 Mobile'}</span>${g.build?`<span>Build ${esc(g.build)}</span>`:''}<span>Registered ${fmtDate(g.date)}</span><span>${n} entr${n===1?'y':'ies'}</span></div>
+      ${g.notes?`<div class="notes">${esc(g.notes)}</div>`:''}</div>
+      <button class="btn ghost sm" data-edit="${g.id}">✎ Edit game</button>`;
+  }else{
+    $('#mainHead').innerHTML=`<div class="grow"><h1>All ${S.platform} games</h1>
+      <div class="meta"><span>${games().length} game${games().length===1?'':'s'}</span><span>${n} entr${n===1?'y':'ies'}</span></div></div>`;
+  }
+}
+let filterSig='';
+function renderFilters(){
+  const sig=JSON.stringify(S.data.lists);
+  if(sig!==filterSig){
+    filterSig=sig;
+    const opts=(el,first,items,val)=>{el.innerHTML=`<option value="">${first}</option>`+items.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');el.value=val;if(el.value!==val){el.value=''}};
+    opts($('#fStatus'),'All statuses',[['__active','Open + In progress'],['__done','Fixed + Verified'],...STATUSES.map(s=>[s,s])],S.f.status);
+    opts($('#fPriority'),'All priorities',[['__hot','Critical + High'],...PRIOS.map(s=>[s,s])],S.f.priority);
+    opts($('#fCat'),'All categories',S.data.lists.categories.map(x=>[x.id,x.label]),S.f.cat);
+    opts($('#fDep'),'All dependencies',S.data.lists.deps.map(x=>[x.id,x.label]),S.f.dep);
+    S.f.cat=$('#fCat').value;S.f.dep=$('#fDep').value;
+  }
+  $('#fStatus').value=S.f.status;$('#fPriority').value=S.f.priority;$('#fCat').value=S.f.cat;$('#fDep').value=S.f.dep;
+  $('#fDate').innerHTML=S.f.date?`<span class="datechip">📅 ${fmtDate(S.f.date)}<button id="clearDate" title="Show all dates">×</button></span>`:'';
+}
+function renderTable(){
+  const rows=filtered(),showGame=S.game==='all';
+  const th=(k,l)=>`<th class="sortable" data-sort="${k}">${l}${S.sort.key===k?(S.sort.dir<0?' ↓':' ↑'):''}</th>`;
+  $('#thead').innerHTML=`<tr><th class="prbar"></th>${th('date','Date')}${showGame?th('game','Game'):''}${th('title','Issue / fix')}<th>Category</th><th>Tech dependencies</th>${th('priority','Priority')}${th('status','Status')}<th>People</th><th>Fix notes</th></tr>`;
+  const pill=(e,field,vals,colors)=>`<select class="pill" data-id="${e.id}" data-field="${field}" style="--c:${colors[e[field]]}">${vals.map(v=>`<option ${v===e[field]?'selected':''}>${esc(v)}</option>`).join('')}</select>`;
+  $('#tbody').innerHTML=rows.map(e=>`<tr data-e="${e.id}" class="${DONE.includes(e.status)||e.status==="Won't Fix"?'done':''}">
+    <td class="prbar"><i style="background:${PRIO_C[e.priority]}"></i></td>
+    <td class="nowrap">${fmtDate(e.date)}${e.build?`<div class="t-sub">${esc(e.build)}</div>`:''}</td>
+    ${showGame?`<td class="nowrap">${esc(gameById(e.gameId)?.name)}</td>`:''}
+    <td class="c-title"><div class="t-title">${esc(e.title)}</div>${e.details?`<div class="t-sub">${esc(e.details)}</div>`:''}</td>
+    <td>${chip(item('categories',e.category))}</td>
+    <td><div class="chips">${e.deps.map(d=>chip(item('deps',d))).join('')}</div></td>
+    <td class="keep">${pill(e,'priority',PRIOS,PRIO_C)}</td>
+    <td class="keep">${pill(e,'status',STATUSES,STAT_C)}${e.fixedDate?`<div class="t-sub">on ${fmtDate(e.fixedDate)}</div>`:''}</td>
+    <td class="nowrap muted" style="font-size:12px">${e.reporter?'By '+esc(e.reporter):''}${e.assignee?`<br>→ ${esc(e.assignee)}`:''}</td>
+    <td class="c-fix">${e.fix?`<div class="t-fix">${esc(e.fix)}</div>`:''}</td></tr>`).join('');
+  const total=scope().length,gs=games();
+  $('#empty').innerHTML=rows.length?'':!gs.length?
+    `<div class="empty"><h3>No ${S.platform} games registered yet</h3>Register a game, then log playtest issues and fixes against it.<br><button class="btn primary" data-act="newgame">+ Register a ${S.platform} game</button></div>`:
+    !total?`<div class="empty"><h3>No entries yet</h3>Log the first playtest issue or fix.<br><button class="btn primary" data-act="newentry">+ New entry</button></div>`:
+    `<div class="empty"><h3>Nothing matches these filters</h3><button class="btn" data-act="clearf">Clear filters</button></div>`;
+}
+function renderCalendar(){
+  const y=S.cal.getFullYear(),m=S.cal.getMonth();
+  const start=new Date(y,m,1-new Date(y,m,1).getDay());
+  const by={};scope().forEach(e=>(by[e.date]??=[]).push(e));
+  const gby={};games().filter(g=>S.game==='all'||g.id===S.game).forEach(g=>(gby[g.date]??=[]).push(g));
+  const t=todayIso();let cells='';
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);const es=by[k]||[];const gs=gby[k]||[];
+    const dots=[...es].sort((a,b)=>PRIOS.indexOf(a.priority)-PRIOS.indexOf(b.priority)).slice(0,6).map(e=>`<i style="background:${PRIO_C[e.priority]}"></i>`).join('');
+    const tip=[es.length?`${es.length} entr${es.length===1?'y':'ies'} registered`:'',...gs.map(g=>'🎮 '+g.name+' registered')].filter(Boolean).join('\n');
+    cells+=`<div class="day ${d.getMonth()!==m?'out':''} ${es.length?'has':''} ${k===t?'today':''} ${S.f.date===k?'sel':''}" data-day="${k}" title="${esc(tip)}">
+      ${d.getDate()}${es.length?`<span class="cnt">${es.length}</span>`:''}<div class="dots">${dots}</div>${gs.length?'<span class="gm">🎮</span>':''}</div>`;
+  }
+  $('#calendar').innerHTML=`<div class="cal-head"><span class="mo">${S.cal.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</span>
+    <button data-cal="-1" title="Previous month">‹</button><button class="today" data-cal="0">Today</button><button data-cal="1" title="Next month">›</button></div>
+    <div class="cal">${['S','M','T','W','T','F','S'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>
+    <div class="legend">${PRIOS.map(p=>`<span><i style="background:${PRIO_C[p]}"></i>${p}</span>`).join('')}<span>🎮 game registered</span></div>
+    <div class="hint" style="margin-top:8px">Click a date to show what was registered that day.</div>`;
+}
+function renderStats(){
+  const es=scope();const n=s=>es.filter(e=>s.includes(e.status)).length;
+  const crit=es.filter(e=>ACTIVE.includes(e.status)&&e.priority==='Critical').length;
+  const done=n(DONE),pct=es.length?Math.round(done/es.length*100):0;
+  const depc={};es.filter(e=>ACTIVE.includes(e.status)).forEach(e=>e.deps.forEach(d=>depc[d]=(depc[d]||0)+1));
+  const top=Object.entries(depc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  $('#stats').innerHTML=`<h4>Overview · ${S.game==='all'?'All '+S.platform:esc(gameById(S.game)?.name)}</h4>
+    <div class="stats">
+      <div class="stat" data-stat="__active"><div class="v" style="color:#7aa2ff">${n(ACTIVE)}</div><div class="l">Open + in progress</div></div>
+      <div class="stat" data-stat="crit"><div class="v" style="color:#f87171">${crit}</div><div class="l">Critical still open</div></div>
+      <div class="stat" data-stat="__done"><div class="v" style="color:#4ade80">${done}</div><div class="l">Fixed / verified</div></div>
+      <div class="stat" data-stat=""><div class="v">${es.length}</div><div class="l">Total entries</div></div>
+    </div>
+    <div class="prog"><i style="width:${pct}%"></i></div><div class="hint">${pct}% of entries fixed or verified</div>
+    ${top.length?`<h4 style="margin-top:16px">Open issues by dependency</h4>${top.map(([id,c])=>`<div class="deprow" data-dep="${id}">${chip(item('deps',id))}<span class="n">${c}</span></div>`).join('')}`:''}`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async ev=>{
+  const t=ev.target;
+  const tab=t.closest('.tab');if(tab){S.platform=tab.dataset.p;localStorage.pt_platform=S.platform;S.game='all';S.f.date='';renderAll();return}
+  const ed=t.closest('[data-edit]');if(ed){ev.stopPropagation();openGame(gameById(ed.dataset.edit));return}
+  const g=t.closest('[data-g]');if(g){S.game=g.dataset.g;renderAll();return}
+  const so=t.closest('[data-sort]');if(so){const k=so.dataset.sort;S.sort=S.sort.key===k?{key:k,dir:-S.sort.dir}:{key:k,dir:k==='date'?-1:1};renderTable();return}
+  if(t.closest('select.pill'))return;
+  const row=t.closest('tr[data-e]');if(row){openEntry(S.data.entries.find(e=>e.id===row.dataset.e));return}
+  const day=t.closest('[data-day]');if(day){const k=day.dataset.day;S.f.date=S.f.date===k?'':k;const d=parseIso(k);if(d.getMonth()!==S.cal.getMonth()){S.cal=new Date(d.getFullYear(),d.getMonth(),1)}renderAll();return}
+  const cal=t.closest('[data-cal]');if(cal){const v=+cal.dataset.cal;if(v===0){const d=new Date();S.cal=new Date(d.getFullYear(),d.getMonth(),1)}else S.cal=new Date(S.cal.getFullYear(),S.cal.getMonth()+v,1);renderCalendar();return}
+  const st=t.closest('[data-stat]');if(st){const v=st.dataset.stat;if(v==='crit'){S.f.status='__active';S.f.priority='Critical'}else{S.f.status=v;S.f.priority=''}renderAll();return}
+  const dp=t.closest('[data-dep]');if(dp){S.f.dep=dp.dataset.dep;renderAll();return}
+  if(t.id==='clearDate'){S.f.date='';renderAll();return}
+  const act=t.closest('[data-act]');if(act){const a=act.dataset.act;if(a==='newgame')openGame(null);if(a==='newentry')openEntry(null);if(a==='clearf'){clearFilters()}return}
+});
+document.addEventListener('change',e=>{
+  const p=e.target.closest('select.pill');
+  if(p){p.style.setProperty('--c',(p.dataset.field==='status'?STAT_C:PRIO_C)[p.value]);op({type:'entry.patch',id:p.dataset.id,field:p.dataset.field,value:p.value})}
+});
+function clearFilters(){S.f={q:'',status:'',priority:'',cat:'',dep:'',date:''};$('#fQ').value='';renderAll()}
+$('#fQ').addEventListener('input',e=>{S.f.q=e.target.value;renderTable()});
+for(const [id,k] of [['#fStatus','status'],['#fPriority','priority'],['#fCat','cat'],['#fDep','dep']])
+  $(id).addEventListener('change',e=>{S.f[k]=e.target.value;renderAll()});
+$('#addGameBtn').onclick=()=>openGame(null);
+$('#addEntryBtn').onclick=()=>openEntry(null);
+$('#listsBtn').onclick=()=>openLists('deps');
+$('#meBtn').onclick=()=>openName();
+$('#csvBtn').onclick=exportCsv;
+$('#calToggle').onclick=()=>$('#right').classList.toggle('show');
+$('#shareBtn').onclick=()=>{const u=S.urls[0]||location.origin;copy(u);toast('Link copied: '+u+'. Anyone on the same Wi-Fi / LAN can open it.')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modalRoot').innerHTML&&!document.querySelector('.pk-menu:not([hidden])'))closeModal()});
+
+/* ---------- modals ---------- */
+function modal(html,wide){
+  $('#modalRoot').innerHTML=`<div class="backdrop"><div class="modal ${wide?'wide':''}">${html}</div></div>`;
+  const m=$('#modalRoot .modal');
+  m.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
+  return m;
+}
+function closeModal(){$('#modalRoot').innerHTML=''}
+const field=(label,inner,cls='')=>`<div class="field ${cls}">${label}${inner}</div>`;
+const optsHtml=(vals,cur)=>vals.map(v=>`<option ${v===cur?'selected':''}>${esc(v)}</option>`).join('');
+
+function openEntry(e){
+  const gs=games();
+  if(!gs.length){toast(`Register a ${S.platform} game first`);return openGame(null)}
+  const d=e?structuredClone(e):{gameId:S.game!=='all'?S.game:gs[0].id,title:'',details:'',fix:'',category:'',priority:'Medium',status:'Open',deps:[],build:'',reporter:S.me,assignee:'',date:S.f.date||todayIso()};
+  if(!e)d.build=gameById(d.gameId)?.build||'';
+  const meta=e?`Added by ${esc(e.createdBy||'?')} · last edit ${esc(e.updatedBy||'?')}, ${fmtStamp(e.updatedAt)}`:'';
+  const m=modal(`<div class="m-head"><h2>${e?'Edit entry':'New playtest entry'}</h2><button class="x" data-close>✕</button></div>
+  <div class="m-body form">
+    ${field('Issue / fix title',`<input id="eTitle" value="${esc(d.title)}" placeholder="e.g. Player falls through the floor in Level 2">`,'span2')}
+    ${field('Game',`<select id="eGame">${gs.map(g=>`<option value="${g.id}" ${g.id===d.gameId?'selected':''}>${esc(g.name)}</option>`).join('')}</select>`)}
+    ${field('Date registered',`<input type="date" id="eDate" value="${d.date}">`)}
+    ${field('Priority',`<select id="ePrio">${optsHtml(PRIOS,d.priority)}</select>`)}
+    ${field('Status',`<select id="eStatus">${optsHtml(STATUSES,d.status)}</select>`)}
+    ${field('Category','<div id="eCat"></div>')}
+    ${field('Build / version',`<input id="eBuild" value="${esc(d.build)}" placeholder="e.g. 0.4.2">`)}
+    ${field('Technical dependencies <span class="hint">· pick from the list, or type a new one and press Enter</span>','<div id="eDeps"></div>','span2')}
+    ${field('Reported by',`<input id="eRep" value="${esc(d.reporter)}">`)}
+    ${field('Assigned to',`<input id="eAsg" value="${esc(d.assignee)}" placeholder="Who will fix it">`)}
+    ${field('Details / steps to reproduce',`<textarea id="eDetails" rows="4" placeholder="What happened, where, how to reproduce, device/specs…">${esc(d.details)}</textarea>`,'span2')}
+    ${field('Fix notes',`<textarea id="eFix" rows="3" placeholder="What was changed to fix it">${esc(d.fix)}</textarea>`,'span2')}
+  </div>
+  <div class="m-foot">${e?'<button class="btn danger" id="eDel">Delete</button>':''}<span class="meta">${meta}</span><div class="grow"></div>
+    <button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="eSave">${e?'Save changes':'Add entry'}</button></div>`,true);
+  const cat=picker(m.querySelector('#eCat'),{list:'categories',multi:false,value:d.category,placeholder:'Choose or type…'});
+  const deps=picker(m.querySelector('#eDeps'),{list:'deps',multi:true,value:d.deps,placeholder:'Choose or type a dependency…'});
+  m.querySelector('#eTitle').focus();
+  const save=async()=>{
+    const entry={...d,gameId:m.querySelector('#eGame').value,title:m.querySelector('#eTitle').value,date:m.querySelector('#eDate').value||todayIso(),
+      priority:m.querySelector('#ePrio').value,status:m.querySelector('#eStatus').value,category:cat.get(),deps:deps.get(),
+      build:m.querySelector('#eBuild').value,reporter:m.querySelector('#eRep').value,assignee:m.querySelector('#eAsg').value,
+      details:m.querySelector('#eDetails').value,fix:m.querySelector('#eFix').value};
+    if(!entry.title.trim()){toast('Give the entry a title',true);m.querySelector('#eTitle').focus();return}
+    if(await op({type:'entry.save',entry})){closeModal();toast(e?'Saved':'Entry added')}
+  };
+  m.querySelector('#eSave').onclick=save;
+  m.querySelector('#eTitle').addEventListener('keydown',ev=>{if(ev.key==='Enter')save()});
+  if(e)m.querySelector('#eDel').onclick=async()=>{if(confirm(`Delete "${e.title}"? This cannot be undone.`)&&await op({type:'entry.delete',id:e.id})){closeModal();toast('Entry deleted')}};
+}
+
+function openGame(g){
+  const d=g?{...g}:{name:'',platform:S.platform,build:'',date:todayIso(),notes:''};
+  const m=modal(`<div class="m-head"><h2>${g?'Edit game':'Register a game'}</h2><button class="x" data-close>✕</button></div>
+  <div class="m-body form">
+    ${field('Game name',`<input id="gName" value="${esc(d.name)}" placeholder="e.g. Neon Drift">`,'span2')}
+    ${field('Platform',`<select id="gPlat"><option value="PC" ${d.platform==='PC'?'selected':''}>🖥 PC game</option><option value="Mobile" ${d.platform==='Mobile'?'selected':''}>📱 Mobile game</option></select>`)}
+    ${field('Date registered',`<input type="date" id="gDate" value="${d.date}">`)}
+    ${field('Current build / version',`<input id="gBuild" value="${esc(d.build)}" placeholder="e.g. 0.4.2">`,'span2')}
+    ${field('Notes',`<textarea id="gNotes" rows="3" placeholder="Target devices, playtest goals, links…">${esc(d.notes)}</textarea>`,'span2')}
+  </div>
+  <div class="m-foot">${g?'<button class="btn danger" id="gDel">Delete game</button>':''}<div class="grow"></div>
+    <button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="gSave">${g?'Save':'Register game'}</button></div>`);
+  m.querySelector('#gName').focus();
+  const save=async()=>{
+    const game={...d,name:m.querySelector('#gName').value,platform:m.querySelector('#gPlat').value,date:m.querySelector('#gDate').value||todayIso(),build:m.querySelector('#gBuild').value,notes:m.querySelector('#gNotes').value};
+    if(!game.name.trim()){toast('Give the game a name',true);return}
+    const r=await op({type:'game.save',game});
+    if(r){closeModal();S.platform=game.platform;localStorage.pt_platform=S.platform;S.game=r.id;renderAll();toast(g?'Game saved':'Game registered')}
+  };
+  m.querySelector('#gSave').onclick=save;
+  m.querySelector('#gName').addEventListener('keydown',ev=>{if(ev.key==='Enter')save()});
+  if(g)m.querySelector('#gDel').onclick=async()=>{
+    const n=S.data.entries.filter(e=>e.gameId===g.id).length;
+    if(confirm(`Delete "${g.name}" and its ${n} entr${n===1?'y':'ies'}? This cannot be undone.`)&&await op({type:'game.delete',id:g.id})){closeModal();toast('Game deleted')}
+  };
+}
+
+function openLists(which){
+  const drafts={deps:structuredClone(S.data.lists.deps),categories:structuredClone(S.data.lists.categories)};
+  let cur=which;
+  const usage=(list,id)=>S.data.entries.filter(e=>list==='deps'?e.deps.includes(id):e.category===id).length;
+  const m=modal(`<div class="m-head"><h2>Dropdown lists</h2><button class="x" data-close>✕</button></div>
+    <div class="m-body"><div class="hint" style="margin-bottom:12px">These work like Google Sheets dropdowns: type the options once, then pick them on every entry. Renaming an option updates every entry that uses it. Everyone on the network sees the same lists.</div>
+    <div class="ltabs" id="lTabs"></div><div id="lRows"></div>
+    <div class="ladd"><input id="lNew" placeholder="Type a new option and press Enter"><button class="btn" id="lAdd">Add</button></div></div>
+    <div class="m-foot"><div class="grow"></div><button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="lSave">Save lists</button></div>`);
+  const draw=()=>{
+    m.querySelector('#lTabs').innerHTML=Object.keys(drafts).map(k=>`<button class="btn sm ${k===cur?'primary':'ghost'}" data-lt="${k}">${LIST_LABEL[k]} (${drafts[k].length})</button>`).join('');
+    m.querySelector('#lRows').innerHTML=drafts[cur].map((it,i)=>`<div class="lrow" data-i="${i}">
+      <input type="color" value="${esc(it.color)}" data-k="color" title="Chip colour">
+      <input class="lbl" value="${esc(it.label)}" data-k="label">
+      <span class="use">${it.id?`used ${usage(cur,it.id)}×`:'new'}</span>
+      <button class="ib" data-mv="-1" title="Move up">↑</button><button class="ib" data-mv="1" title="Move down">↓</button>
+      <button class="ib del" data-rm title="Remove option">✕</button></div>`).join('')||'<div class="hint">No options yet.</div>';
+  };
+  draw();
+  m.addEventListener('click',ev=>{
+    const lt=ev.target.closest('[data-lt]');if(lt){cur=lt.dataset.lt;draw();return}
+    const row=ev.target.closest('.lrow');if(!row)return;const i=+row.dataset.i,arr=drafts[cur];
+    if(ev.target.closest('[data-rm]')){const it=arr[i];const u=it.id?usage(cur,it.id):0;if(u&&!confirm(`"${it.label}" is used on ${u} entr${u===1?'y':'ies'}. Remove it from them too?`))return;arr.splice(i,1);draw()}
+    const mv=ev.target.closest('[data-mv]');if(mv){const j=i+ +mv.dataset.mv;if(j>=0&&j<arr.length){[arr[i],arr[j]]=[arr[j],arr[i]];draw()}}
+  });
+  m.addEventListener('input',ev=>{const row=ev.target.closest('.lrow');if(row&&ev.target.dataset.k)drafts[cur][+row.dataset.i][ev.target.dataset.k]=ev.target.value});
+  const add=()=>{const v=m.querySelector('#lNew').value.trim();if(!v)return;
+    if(drafts[cur].some(x=>x.label.toLowerCase()===v.toLowerCase())){toast('That option already exists',true);return}
+    drafts[cur].push({label:v,color:PALETTE[drafts[cur].length%PALETTE.length]});m.querySelector('#lNew').value='';draw();m.querySelector('#lNew').focus()};
+  m.querySelector('#lAdd').onclick=add;
+  m.querySelector('#lNew').addEventListener('keydown',ev=>{if(ev.key==='Enter')add()});
+  m.querySelector('#lSave').onclick=async()=>{
+    const a=await op({type:'list.save',name:'deps',items:drafts.deps});if(!a)return;
+    const b=await op({type:'list.save',name:'categories',items:drafts.categories});if(!b)return;
+    closeModal();toast('Dropdown lists saved');
+  };
+}
+
+function openName(first){
+  const m=modal(`<div class="m-head"><h2>${first?'Welcome! What should we call you?':'Your name'}</h2>${first?'':'<button class="x" data-close>✕</button>'}</div>
+    <div class="m-body"><div class="field">Shown to others online and saved on entries you add or edit.<input id="nm" value="${esc(S.me)}" placeholder="e.g. Arjun (QA)"></div></div>
+    <div class="m-foot"><div class="grow"></div><button class="btn primary" id="nmSave">Continue</button></div>`);
+  const inp=m.querySelector('#nm');inp.focus();
+  const save=()=>{const v=inp.value.trim();if(!v){inp.focus();return}S.me=v.slice(0,40);localStorage.pt_name=S.me;closeModal();renderTop();poll()};
+  m.querySelector('#nmSave').onclick=save;inp.addEventListener('keydown',e=>{if(e.key==='Enter')save()});
+}
+
+/* ---------- sheets-style chip dropdown ---------- */
+function picker(el,{list,multi,value,placeholder}){
+  let sel=multi?[...(value||[])]:(value?[value]:[]),hi=0;
+  el.classList.add('picker');
+  el.innerHTML=`<div class="pk-box"><span class="chips" style="max-width:none"></span><input placeholder="${esc(placeholder)}"></div><div class="pk-menu" hidden></div>`;
+  const chipsEl=el.querySelector('.chips'),inp=el.querySelector('input'),menu=el.querySelector('.pk-menu');
+  const drawChips=()=>{chipsEl.innerHTML=sel.map(id=>{const it=item(list,id);return it?`<span class="chip" style="--c:${esc(it.color)}">${esc(it.label)}<b data-rm="${id}" title="Remove">×</b></span>`:''}).join('');inp.placeholder=sel.length?(multi?'Add more…':''):placeholder};
+  const opts=()=>{const q=inp.value.trim().toLowerCase();const all=S.data.lists[list];
+    return {items:all.filter(it=>it.label.toLowerCase().includes(q)),q,exact:all.some(it=>it.label.toLowerCase()===q)}};
+  const drawMenu=()=>{const {items,q,exact}=opts();const addable=q&&!exact;
+    const total=items.length+(addable?1:0);hi=Math.max(0,Math.min(hi,total-1));
+    menu.innerHTML=items.map((it,i)=>`<div class="pk-opt ${i===hi?'hi':''} ${sel.includes(it.id)?'on':''}" data-id="${it.id}"><span class="dot" style="background:${esc(it.color)}"></span>${esc(it.label)}</div>`).join('')+
+      (addable?`<div class="pk-opt add ${hi===items.length?'hi':''}" data-add>+ Add “${esc(inp.value.trim())}” to the list</div>`:'')+
+      (!total?'<div class="pk-empty">Type to add the first option</div>':'');
+    menu.hidden=false;menu.querySelector('.hi')?.scrollIntoView({block:'nearest'})};
+  const toggle=id=>{if(multi){sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id]}else sel=[id];inp.value='';hi=0;drawChips();
+    if(multi)drawMenu();else{menu.hidden=true;inp.blur()}};
+  const addNew=async()=>{const label=inp.value.trim();if(!label)return;const cur=S.data.lists[list];
+    const r=await op({type:'list.save',name:list,items:[...cur,{label,color:PALETTE[cur.length%PALETTE.length]}]});
+    if(r){const it=S.data.lists[list].find(x=>x.label.toLowerCase()===label.toLowerCase());if(it){toast(`Added “${label}” to ${LIST_LABEL[list].toLowerCase()}`);toggle(it.id)}}};
+  inp.addEventListener('focus',()=>{el.classList.add('focus');drawMenu()});
+  inp.addEventListener('blur',()=>{el.classList.remove('focus');setTimeout(()=>{if(document.activeElement!==inp)menu.hidden=true},120)});
+  inp.addEventListener('input',()=>{hi=0;drawMenu()});
+  inp.addEventListener('keydown',e=>{
+    const {items,q,exact}=opts();const total=items.length+(q&&!exact?1:0);
+    if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(hi+1,total-1);drawMenu()}
+    else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);drawMenu()}
+    else if(e.key==='Enter'){e.preventDefault();if(hi<items.length&&items[hi])toggle(items[hi].id);else if(q&&!exact)addNew()}
+    else if(e.key==='Backspace'&&!inp.value&&sel.length){sel.pop();drawChips();drawMenu()}
+    else if(e.key==='Escape'){e.stopPropagation();menu.hidden=true;inp.blur()}
+  });
+  menu.addEventListener('mousedown',e=>{e.preventDefault();const o=e.target.closest('.pk-opt');if(!o)return;if(o.dataset.add!==undefined)addNew();else toggle(o.dataset.id)});
+  el.querySelector('.pk-box').addEventListener('mousedown',e=>{const rm=e.target.closest('[data-rm]');
+    if(rm){e.preventDefault();sel=sel.filter(x=>x!==rm.dataset.rm);drawChips();if(document.activeElement===inp)drawMenu();return}
+    if(e.target!==inp){e.preventDefault();inp.focus()}});
+  drawChips();
+  return {get:()=>multi?sel.filter(id=>item(list,id)):(sel[0]&&item(list,sel[0])?sel[0]:'')};
+}
+
+/* ---------- misc ---------- */
+function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=msg;$('#toast').appendChild(t);setTimeout(()=>t.remove(),err?4200:2600)}
+function copy(text){
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text);return}
+  const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();
+}
+function exportCsv(){
+  const rows=filtered();if(!rows.length){toast('No rows to export',true);return}
+  const head=['Game','Platform','Date registered','Title','Category','Priority','Status','Technical dependencies','Build','Reported by','Assigned to','Details','Fix notes','Fixed on','Last edited by'];
+  const q=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const lines=[head,...rows.map(e=>{const g=gameById(e.gameId)||{};return [g.name,g.platform,e.date,e.title,item('categories',e.category)?.label,e.priority,e.status,e.deps.map(d=>item('deps',d)?.label).filter(Boolean).join('; '),e.build,e.reporter,e.assignee,e.details,e.fix,e.fixedDate,e.updatedBy]})].map(r=>r.map(q).join(','));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  const nm=S.game==='all'?`${S.platform}-games`:(gameById(S.game)?.name||'game').replace(/[^\w-]+/g,'_');
+  a.download=`playtest_${nm}_${todayIso()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+poll().then(()=>{if(!S.me)openName(true)});
+setInterval(poll,2000);
+</script>
+</body>
+</html>
