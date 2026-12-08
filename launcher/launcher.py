@@ -11,8 +11,42 @@ import webbrowser
 URL = "https://anbuh3084.github.io/playtest-tracker/"
 
 
+CHROMIUM = ("brave.exe", "chrome.exe", "msedge.exe", "vivaldi.exe", "opera.exe", "chromium.exe")
+
+
+def default_browser_exe():
+    """The user's default browser, so the tracker shares its Google sign-in."""
+    try:
+        import shlex
+        import winreg
+        base = r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations"
+        progid = None
+        for sub in (r"https\UserChoice", r"https\UserChoiceLatest\ProgId", r"https\UserChoiceLatest",
+                    r"http\UserChoice", r"http\UserChoiceLatest\ProgId"):
+            try:
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, base + "\\" + sub) as k:
+                    progid = winreg.QueryValueEx(k, "ProgId")[0]
+                if progid:
+                    break
+            except OSError:
+                continue
+        if not progid:
+            return None
+        with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, progid + r"\shell\open\command") as k:
+            cmd = winreg.QueryValueEx(k, "")[0]
+        exe = shlex.split(cmd, posix=False)[0].strip('"')
+        return exe if os.path.isfile(exe) else None
+    except Exception:
+        return None
+
+
 def find_app_browser():
-    """Edge ships with Windows 10/11; Chrome or Brave also support --app windows."""
+    """Default browser first (if it supports app windows), else Edge/Chrome/Brave."""
+    d = default_browser_exe()
+    if d and os.path.basename(d).lower() in CHROMIUM:
+        return d
+    if d:  # default is Firefox etc.: just open it there
+        return None
     pf = [os.environ.get(k, "") for k in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")]
     candidates = []
     for base in pf:
