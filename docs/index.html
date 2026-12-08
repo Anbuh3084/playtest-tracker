@@ -223,6 +223,21 @@ body.offline .offline-bar{display:block}
 .acct .av{width:42px;height:42px;font-size:15px;margin:0;border:0}
 .acct-actions{display:grid;gap:8px}
 .acct-actions .btn{text-align:left}
+.gicon{display:inline-grid;place-items:center;flex:none;object-fit:cover;color:#0e1016;font-weight:800;line-height:1;background:var(--panel3)}
+.main-head .gicon{margin-top:2px}
+.iconpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:400}
+.tagplus{width:22px;height:20px;border-radius:999px;border:1px dashed var(--line2);background:transparent;color:var(--muted);font-size:13px;line-height:1;padding:0;opacity:.55}
+tr:hover .tagplus{opacity:1}
+.tagplus:hover{color:var(--text);border-color:var(--accent);background:var(--panel3)}
+.pk-row{display:flex;gap:8px;align-items:stretch}
+.pk-row .pk-box{flex:1}
+.pk-plus{flex:none;border:1px dashed var(--accent);background:transparent;color:#c7ceff;border-radius:8px;padding:0 12px;font-weight:700;font-size:12.5px}
+.pk-plus:hover{background:#20264a}
+.pk-new{display:flex;gap:8px;align-items:center;margin-top:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px;flex-wrap:wrap}
+.pk-new .pk-nname{flex:1;min-width:160px;width:auto}
+.pk-sw{display:flex;gap:4px}
+.pk-sw i{width:18px;height:18px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.pk-sw i.on{border-color:#fff}
 </style>
 </head>
 <body>
@@ -392,7 +407,7 @@ async function applyOp(o){
   if(t==='game.save'){
     const g=o.game,ex=g.id&&gameById(g.id),id=ex?g.id:newId('games');
     await setDoc(doc(db,'games',id),{name:clip(g.name,120)||'Untitled game',platform:g.platform==='Mobile'?'Mobile':'PC',build:clip(g.build,60),
-      date:validDate(g.date),notes:clip(g.notes,4000),createdAt:ex?.createdAt||nowIso(),updatedAt:nowIso(),updatedBy:user});
+      date:validDate(g.date),notes:clip(g.notes,4000),icon:/^data:image\/(png|jpeg|webp);base64,/.test(g.icon||'')&&g.icon.length<300000?g.icon:'',createdAt:ex?.createdAt||nowIso(),updatedAt:nowIso(),updatedBy:user});
     return {id};
   }
   if(t==='game.delete'){
@@ -415,6 +430,8 @@ async function applyOp(o){
     return {id};
   }
   if(t==='entry.patch'){
+    if(!['status','priority','deps'].includes(o.field))throw new Error('Bad field');
+    if(o.field==='deps'){const ok=new Set(S.data.lists.deps.map(x=>x.id));o.value=(o.value||[]).filter(x=>ok.has(x)).slice(0,20)}
     const ch={[o.field]:o.value,updatedAt:nowIso(),updatedBy:user};
     if(o.field==='status'){const ex=S.data.entries.find(x=>x.id===o.id);ch.fixedDate=DONE.includes(o.value)?(ex?.fixedDate||todayIso()):''}
     await updateDoc(doc(db,'entries',o.id),ch);return {id:o.id};
@@ -477,7 +494,8 @@ function renderSide(){
   const gs=games(),all=S.data.entries;
   const openCount=id=>all.filter(e=>(id==='all'?gs.some(g=>g.id===e.gameId):e.gameId===id)&&ACTIVE.includes(e.status));
   const row=(id,name,sub)=>{const o=openCount(id);const hot=o.some(e=>e.priority==='Critical');
-    return `<div class="g ${S.game===id?'on':''}" data-g="${id}"><div class="nm">${esc(name)}${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>
+    const ic=id==='all'?`<span class="gicon" style="width:28px;height:28px;background:var(--panel3);font-size:14px">${S.platform==='PC'?'🖥':'📱'}</span>`:gameIcon(gameById(id),28);
+    return `<div class="g ${S.game===id?'on':''}" data-g="${id}">${ic}<div class="nm">${esc(name)}${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>
       ${o.length?`<span class="badge ${hot?'hot':''}" title="${o.length} open">${o.length}</span>`:''}
       ${id!=='all'?`<button class="ed" data-edit="${id}" title="Edit game">✎</button>`:''}</div>`};
   $('#sideTitle').textContent=S.platform+' games';
@@ -489,7 +507,7 @@ function renderHead(){
   const g=S.game!=='all'&&gameById(S.game);
   const n=scope().length;
   if(g){
-    $('#mainHead').innerHTML=`<div class="grow"><h1>${esc(g.name)}</h1>
+    $('#mainHead').innerHTML=`${gameIcon(g,52)}<div class="grow"><h1>${esc(g.name)}</h1>
       <div class="meta"><span>${g.platform==='PC'?'🖥 PC':'📱 Mobile'}</span>${g.build?`<span>Build ${esc(g.build)}</span>`:''}<span>Registered ${fmtDate(g.date)}</span><span>${n} entr${n===1?'y':'ies'}</span></div>
       ${g.notes?`<div class="notes">${esc(g.notes)}</div>`:''}</div>
       <button class="btn ghost sm" data-edit="${g.id}">✎ Edit game</button>`;
@@ -521,10 +539,10 @@ function renderTable(){
   $('#tbody').innerHTML=rows.map(e=>`<tr data-e="${e.id}" class="${DONE.includes(e.status)||e.status==="Won't Fix"?'done':''}">
     <td class="prbar"><i style="background:${PRIO_C[e.priority]}"></i></td>
     <td class="nowrap">${fmtDate(e.date)}${e.build?`<div class="t-sub">${esc(e.build)}</div>`:''}</td>
-    ${showGame?`<td class="nowrap">${esc(gameById(e.gameId)?.name)}</td>`:''}
+    ${showGame?`<td class="nowrap"><span style="display:inline-flex;align-items:center;gap:7px">${gameIcon(gameById(e.gameId),22)}${esc(gameById(e.gameId)?.name)}</span></td>`:''}
     <td class="c-title"><div class="t-title">${esc(e.title)}</div>${e.details?`<div class="t-sub">${esc(e.details)}</div>`:''}</td>
     <td>${chip(item('categories',e.category))}</td>
-    <td><div class="chips">${e.deps.map(d=>chip(item('deps',d))).join('')}</div></td>
+    <td><div class="chips">${e.deps.map(d=>chip(item('deps',d))).join('')}<button class="tagplus" data-adddeps="${e.id}" title="Add dependency tags">+</button></div></td>
     <td class="keep">${pill(e,'priority',PRIOS,PRIO_C)}</td>
     <td class="keep">${pill(e,'status',STATUSES,STAT_C)}${e.fixedDate?`<div class="t-sub">on ${fmtDate(e.fixedDate)}</div>`:''}</td>
     <td class="nowrap muted" style="font-size:12px">${e.reporter?'By '+esc(e.reporter):''}${e.assignee?`<br>→ ${esc(e.assignee)}`:''}</td>
@@ -579,6 +597,7 @@ document.addEventListener('click',async ev=>{
   const g=t.closest('[data-g]');if(g){S.game=g.dataset.g;renderAll();return}
   const so=t.closest('[data-sort]');if(so){const k=so.dataset.sort;S.sort=S.sort.key===k?{key:k,dir:-S.sort.dir}:{key:k,dir:k==='date'?-1:1};renderTable();return}
   if(t.closest('select.pill'))return;
+  const ad=t.closest('[data-adddeps]');if(ad){openAddDeps(S.data.entries.find(e=>e.id===ad.dataset.adddeps));return}
   const row=t.closest('tr[data-e]');if(row){openEntry(S.data.entries.find(e=>e.id===row.dataset.e));return}
   const day=t.closest('[data-day]');if(day){const k=day.dataset.day;S.f.date=S.f.date===k?'':k;const d=parseIso(k);if(d.getMonth()!==S.cal.getMonth()){S.cal=new Date(d.getFullYear(),d.getMonth(),1)}renderAll();return}
   const cal=t.closest('[data-cal]');if(cal){const v=+cal.dataset.cal;if(v===0){const d=new Date();S.cal=new Date(d.getFullYear(),d.getMonth(),1)}else S.cal=new Date(S.cal.getFullYear(),S.cal.getMonth()+v,1);renderCalendar();return}
@@ -655,10 +674,39 @@ function openEntry(e){
   if(e)m.querySelector('#eDel').onclick=async()=>{if(confirm(`Delete "${e.title}"? This cannot be undone.`)&&await op({type:'entry.delete',id:e.id})){closeModal();toast('Entry deleted')}};
 }
 
+function gameIcon(g,size=28){
+  if(!g)return '';
+  const st=`width:${size}px;height:${size}px;border-radius:${Math.round(size*.24)}px`;
+  if(g.icon)return `<img class="gicon" src="${esc(g.icon)}" alt="" style="${st}">`;
+  return `<span class="gicon" style="${st};background:${hashColor(g.name)};font-size:${Math.round(size*.4)}px">${esc(initials(g.name))}</span>`;
+}
+function resizeIcon(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{const S2=128,c=document.createElement('canvas');c.width=c.height=S2;const x=c.getContext('2d');
+      const s=Math.min(img.width,img.height);x.imageSmoothingQuality='high';
+      x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,S2,S2);URL.revokeObjectURL(url);
+      let out=c.toDataURL('image/webp',.9);if(!out.startsWith('data:image/webp'))out=c.toDataURL('image/png');res(out)};
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad image'))};img.src=url;
+  });
+}
+function openAddDeps(e){
+  if(!e)return;
+  const m=modal(`<div class="m-head"><h2>Dependency tags</h2><button class="x" data-close>✕</button></div>
+    <div class="m-body"><div class="hint" style="margin-bottom:10px">${esc(e.title)}</div><div id="qDeps"></div></div>
+    <div class="m-foot"><div class="grow"></div><button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="qSave">Save tags</button></div>`);
+  const p=picker(m.querySelector('#qDeps'),{list:'deps',multi:true,value:e.deps,placeholder:'Choose or type a dependency…'});
+  m.querySelector('#qDeps input').focus();
+  m.querySelector('#qSave').onclick=async()=>{if(await op({type:'entry.patch',id:e.id,field:'deps',value:p.get()})){closeModal();toast('Tags saved')}};
+}
+
 function openGame(g){
-  const d=g?{...g}:{name:'',platform:S.platform,build:'',date:todayIso(),notes:''};
+  const d=g?{...g}:{name:'',platform:S.platform,build:'',date:todayIso(),notes:'',icon:''};
   const m=modal(`<div class="m-head"><h2>${g?'Edit game':'Register a game'}</h2><button class="x" data-close>✕</button></div>
   <div class="m-body form">
+    <div class="field span2">Game icon<div class="iconpick"><span id="gIconPrev"></span>
+      <button class="btn sm" id="gIconUp">⬆ Upload icon</button><button class="btn ghost sm" id="gIconRm">Remove</button>
+      <span class="hint">PNG / JPG / WebP. It's resized to 128×128 automatically.</span><input type="file" id="gIconFile" accept="image/*" hidden></div></div>
     ${field('Game name',`<input id="gName" value="${esc(d.name)}" placeholder="e.g. Neon Drift">`,'span2')}
     ${field('Platform',`<select id="gPlat"><option value="PC" ${d.platform==='PC'?'selected':''}>🖥 PC game</option><option value="Mobile" ${d.platform==='Mobile'?'selected':''}>📱 Mobile game</option></select>`)}
     ${field('Date registered',`<input type="date" id="gDate" value="${d.date}">`)}
@@ -668,6 +716,13 @@ function openGame(g){
   <div class="m-foot">${g?'<button class="btn danger" id="gDel">Delete game</button>':''}<div class="grow"></div>
     <button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="gSave">${g?'Save':'Register game'}</button></div>`);
   m.querySelector('#gName').focus();
+  const prev=()=>{m.querySelector('#gIconPrev').innerHTML=gameIcon({...d,name:m.querySelector('#gName').value||'?'},56);m.querySelector('#gIconRm').hidden=!d.icon};
+  prev();
+  m.querySelector('#gName').addEventListener('input',()=>{if(!d.icon)prev()});
+  m.querySelector('#gIconUp').onclick=()=>m.querySelector('#gIconFile').click();
+  m.querySelector('#gIconRm').onclick=()=>{d.icon='';prev()};
+  m.querySelector('#gIconFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;
+    try{d.icon=await resizeIcon(f);prev()}catch(e){toast('Could not read that image',true)}};
   const save=async()=>{
     const game={...d,name:m.querySelector('#gName').value,platform:m.querySelector('#gPlat').value,date:m.querySelector('#gDate').value||todayIso(),build:m.querySelector('#gBuild').value,notes:m.querySelector('#gNotes').value};
     if(!game.name.trim()){toast('Give the game a name',true);return}
@@ -791,7 +846,10 @@ function drawTeam(){
 function picker(el,{list,multi,value,placeholder}){
   let sel=multi?[...(value||[])]:(value?[value]:[]),hi=0;
   el.classList.add('picker');
-  el.innerHTML=`<div class="pk-box"><span class="chips" style="max-width:none"></span><input placeholder="${esc(placeholder)}"></div><div class="pk-menu" hidden></div>`;
+  el.innerHTML=`<div class="pk-row"><div class="pk-box"><span class="chips" style="max-width:none"></span><input placeholder="${esc(placeholder)}"></div>
+    <button type="button" class="pk-plus" title="Create a new tag with its own colour">+ New tag</button></div>
+    <div class="pk-new" hidden><input class="pk-nname" placeholder="New tag name, e.g. PhysX 5"><div class="pk-sw"></div><button type="button" class="btn primary sm pk-nadd">Add</button><button type="button" class="btn ghost sm pk-ncancel">✕</button></div>
+    <div class="pk-menu" hidden></div>`;
   const chipsEl=el.querySelector('.chips'),inp=el.querySelector('input'),menu=el.querySelector('.pk-menu');
   const drawChips=()=>{chipsEl.innerHTML=sel.map(id=>{const it=item(list,id);return it?`<span class="chip" style="--c:${esc(it.color)}">${esc(it.label)}<b data-rm="${id}" title="Remove">×</b></span>`:''}).join('');inp.placeholder=sel.length?(multi?'Add more…':''):placeholder};
   const opts=()=>{const q=inp.value.trim().toLowerCase();const all=S.data.lists[list];
@@ -822,6 +880,21 @@ function picker(el,{list,multi,value,placeholder}){
   el.querySelector('.pk-box').addEventListener('mousedown',e=>{const rm=e.target.closest('[data-rm]');
     if(rm){e.preventDefault();sel=sel.filter(x=>x!==rm.dataset.rm);drawChips();if(document.activeElement===inp)drawMenu();return}
     if(e.target!==inp){e.preventDefault();inp.focus()}});
+  // "+ New tag" quick form: name + colour, added to the shared list and selected
+  const nw=el.querySelector('.pk-new'),nname=el.querySelector('.pk-nname'),sw=el.querySelector('.pk-sw');
+  let ncolor=PALETTE[S.data.lists[list].length%PALETTE.length];
+  const drawSw=()=>{sw.innerHTML=PALETTE.map(c=>`<i data-c="${c}" style="background:${c}" class="${c===ncolor?'on':''}"></i>`).join('')};
+  el.querySelector('.pk-plus').onclick=()=>{nw.hidden=!nw.hidden;menu.hidden=true;if(!nw.hidden){ncolor=PALETTE[S.data.lists[list].length%PALETTE.length];drawSw();nname.value=inp.value.trim();inp.value='';nname.focus()}};
+  sw.onclick=e=>{const c=e.target.dataset.c;if(c){ncolor=c;drawSw()}};
+  const addTag=async()=>{const label=nname.value.trim();if(!label){nname.focus();return}
+    const cur=S.data.lists[list],ex=cur.find(x=>x.label.toLowerCase()===label.toLowerCase());
+    if(ex){if(!sel.includes(ex.id))toggle(ex.id);menu.hidden=true;nname.value='';nw.hidden=true;return}
+    const r=await op({type:'list.save',name:list,items:[...cur,{label,color:ncolor}]});
+    if(r){const it=S.data.lists[list].find(x=>x.label.toLowerCase()===label.toLowerCase());if(it){toggle(it.id);menu.hidden=true}
+      toast(`Added “${label}”`);nname.value='';ncolor=PALETTE[S.data.lists[list].length%PALETTE.length];drawSw();nname.focus()}};
+  el.querySelector('.pk-nadd').onclick=addTag;
+  el.querySelector('.pk-ncancel').onclick=()=>{nw.hidden=true};
+  nname.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTag()}if(e.key==='Escape'){e.stopPropagation();nw.hidden=true}});
   drawChips();
   return {get:()=>multi?sel.filter(id=>item(list,id)):(sel[0]&&item(list,sel[0])?sel[0]:'')};
 }
