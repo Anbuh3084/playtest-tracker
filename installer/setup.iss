@@ -1,5 +1,5 @@
 ; Chillout Playtest Tracker - Windows installer (Inno Setup 6)
-; Build: 1) PyInstaller launcher -> build\app\Chillout Playtest Tracker.exe   2) ISCC.exe installer\setup.iss -> share\Chillout Playtest Tracker Setup.exe
+; Build: 1) PyInstaller launcher -> build\app\Chillout Playtest Tracker.exe   2) ISCC.exe installer\setup.iss -> Chillout Playtest Track\Chillout Playtest Tracker Setup.exe
 ; Installs per user (no admin prompt): Start menu entry, optional desktop shortcut, uninstaller.
 
 #define AppName "Chillout Playtest Tracker"
@@ -18,7 +18,7 @@ DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 DisableDirPage=yes
 PrivilegesRequired=lowest
-OutputDir=..\share
+OutputDir=..\Chillout Playtest Track
 OutputBaseFilename={#AppName} Setup
 SetupIconFile=..\src\icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
