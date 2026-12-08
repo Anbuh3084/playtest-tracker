@@ -63,14 +63,66 @@ def find_app_browser():
     return shutil.which("msedge") or shutil.which("chrome")
 
 
+TASK_NAME = "Chillout Playtest Tracker - 5 PM reminder"
+NO_WINDOW = 0x08000000  # CREATE_NO_WINDOW: no console flash
+
+
+def reminder_task(install):
+    """Create (or remove) the per-user scheduled task that opens the end-of-day summary at 5 PM.
+
+    Uses task XML so it also runs on battery power (schtasks' plain /SC DAILY would skip it then).
+    """
+    import sys
+    import tempfile
+    if not install:
+        subprocess.run(["schtasks", "/Delete", "/F", "/TN", TASK_NAME], creationflags=NO_WINDOW,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    from xml.sax.saxutils import escape
+    xml = f"""<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo><Description>Shows what is done and not done in the Chillout Playtest Tracker at 5 PM.</Description></RegistrationInfo>
+  <Triggers><CalendarTrigger><StartBoundary>2026-01-01T17:00:00</StartBoundary><Enabled>true</Enabled>
+    <ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay></CalendarTrigger></Triggers>
+  <Principals><Principal id="Author"><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+  <Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <StartWhenAvailable>false</StartWhenAvailable><ExecutionTimeLimit>PT5M</ExecutionTimeLimit><Enabled>true</Enabled></Settings>
+  <Actions Context="Author"><Exec><Command>{escape(sys.executable)}</Command><Arguments>--reminder</Arguments></Exec></Actions>
+</Task>"""
+    path = os.path.join(tempfile.gettempdir(), "chillout_tracker_task.xml")
+    with open(path, "w", encoding="utf-16") as f:
+        f.write(xml)
+    try:
+        subprocess.run(["schtasks", "/Create", "/F", "/TN", TASK_NAME, "/XML", path], creationflags=NO_WINDOW,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    finally:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+
 def main():
     global URL
+    import sys
     import time
+    if "--install-reminder" in sys.argv[1:]:
+        reminder_task(True)
+        return
+    if "--remove-reminder" in sys.argv[1:]:
+        reminder_task(False)
+        return
+    # --reminder (run daily at 5 PM by the installer's scheduled task) opens the end-of-day summary
+    reminder = "--reminder" in sys.argv[1:]
     URL = f"{URL}?v={int(time.time())}"  # always load the newest version, never a cached copy
+    if reminder:
+        URL += "&reminder=1"
+    size = "1100,860" if reminder else "1440,900"
     exe = find_app_browser()
     if exe:
         try:
-            subprocess.Popen([exe, f"--app={URL}", "--window-size=1440,900"], close_fds=True)
+            subprocess.Popen([exe, f"--app={URL}", f"--window-size={size}"], close_fds=True)
             return
         except OSError:
             pass

@@ -371,6 +371,19 @@ table.grid{font-size:14.5px}
 .stat .l,.hero-l{font-size:13px}
 .zoomrow{display:flex;align-items:center;gap:8px}
 .zoomrow .btn{min-width:44px}
+/* end-of-day summary */
+.sm-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.sm-tile{background:#111113;border:1px solid #232327;border-radius:14px;padding:12px 14px;color:#a3a3aa;font-size:13px}
+.sm-tile b{display:block;font:700 34px/1.05 'Barlow Condensed',sans-serif;color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 35%,transparent)}
+.sm-h{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e8e8ea}
+.sm-h span{font:600 12px 'Inter Tight',sans-serif;background:#1c1c1f;border-radius:999px;padding:1px 9px;color:#a3a3aa}
+.sm-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#0f0f11;border:1px solid #1d1d21;margin-bottom:6px;cursor:pointer}
+.sm-row:hover{border-color:#34343a;background:#151518}
+.sm-row.static{cursor:default}
+.sm-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.sm-t b{font-size:14.5px;font-weight:600;color:#f1f1f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-t span{font-size:12.5px;color:#8f8f96}
+@media (max-width:700px){.sm-tiles{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -519,7 +532,7 @@ async function startSession(user){
   }
   S.role=mem.data().role||'member';
   const lost=e=>{console.error(e);if(e.code==='permission-denied'){stopListeners();gate('noaccess')}};
-  const ready=k=>{S.loaded[k]=true;if(S.loaded.games&&S.loaded.entries&&S.loaded.lists){$('#gate').hidden=true;renderAll()}};
+  const ready=k=>{S.loaded[k]=true;if(S.loaded.games&&S.loaded.entries&&S.loaded.lists){$('#gate').hidden=true;renderAll();if(WANT_SUMMARY&&!summaryShown){summaryShown=true;openSummary()}}};
   unsubs.push(onSnapshot(collection(db,'games'),s=>{S.data.games=s.docs.map(d=>({...d.data(),id:d.id}));ready('games')},lost));
   unsubs.push(onSnapshot(collection(db,'entries'),s=>{S.data.entries=s.docs.map(d=>({deps:[],...d.data(),id:d.id}));ready('entries')},lost));
   unsubs.push(onSnapshot(doc(db,'meta','lists'),s=>{
@@ -544,8 +557,8 @@ async function applyOp(o){
   if(t==='game.save'){
     const g=o.game,ex=g.id&&gameById(g.id),id=ex?g.id:newId('games');
     await setDoc(doc(db,'games',id),{name:clip(g.name,120)||'Untitled game',platform:g.platform==='Mobile'?'Mobile':'PC',build:clip(g.build,60),
-      date:validDate(g.date),notes:clip(g.notes,4000),icon:/^data:image\/(png|jpeg|webp);base64,/.test(g.icon||'')&&g.icon.length<300000?g.icon:'',
-      cover:/^data:image\/(png|jpeg|webp);base64,/.test(g.cover||'')&&g.cover.length<750000?g.cover:'',createdAt:ex?.createdAt||nowIso(),updatedAt:nowIso(),updatedBy:user});
+      date:validDate(g.date),notes:clip(g.notes,4000),icon:/^data:image\/(png|jpeg|webp);base64,/.test(g.icon||'')&&g.icon.length<150000?g.icon:'',
+      cover:/^data:image\/(png|jpeg|webp);base64,/.test(g.cover||'')&&g.cover.length<300000?g.cover:'',createdAt:ex?.createdAt||nowIso(),updatedAt:nowIso(),updatedBy:user});
     return {id};
   }
   if(t==='game.delete'){
@@ -891,7 +904,7 @@ function openGame(g){
   m.querySelector('#gCoverUp').onclick=()=>m.querySelector('#gCoverFile').click();
   m.querySelector('#gCoverRm').onclick=()=>{d.cover='';cprev()};
   m.querySelector('#gCoverFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;
-    try{let out=await resizeImage(f,1600,900,.72);if(out.length>700000)out=await resizeImage(f,1100,620,.6);d.cover=out;cprev()}catch(e){toast('Could not read that image',true)}};
+    try{let out=await resizeImage(f,1280,720,.62);if(out.length>260000)out=await resizeImage(f,960,540,.55);if(out.length>260000)out=await resizeImage(f,720,405,.5);d.cover=out;cprev()}catch(e){toast('Could not read that image',true)}};
   const save=async()=>{
     const game={...d,name:m.querySelector('#gName').value,platform:m.querySelector('#gPlat').value,date:m.querySelector('#gDate').value||todayIso(),build:m.querySelector('#gBuild').value,notes:m.querySelector('#gNotes').value};
     if(!game.name.trim()){toast('Give the game a name',true);return}
@@ -951,6 +964,7 @@ function openAccount(){
       <div><b>${esc(S.me)}</b><div class="muted" style="font-size:12.5px">${esc(S.email)} · ${owner?'Owner':'Member'}</div></div></div>
     <div class="field" style="margin-bottom:14px">Text size (this device)<div class="zoomrow"><button class="btn" data-z="-1">A−</button><span id="zv" style="min-width:48px;text-align:center;color:var(--text)">${Math.round(uiZoom()*100)}%</span><button class="btn" data-z="1">A+</button><button class="btn ghost sm" data-z="0">Reset</button></div></div>
     <div class="acct-actions">
+      <button class="btn" id="aSum">📋 End-of-day summary</button>
       <button class="btn" id="aExport">⬇ Download full backup (.json)</button>
       ${owner?'<button class="btn" id="aImport">⬆ Import data (backup or the old LAN tracker\'s playtest_data.json)</button><input type="file" id="aFile" accept=".json,application/json" hidden>':''}
       <button class="btn danger" id="aOut">Sign out</button>
@@ -959,7 +973,36 @@ function openAccount(){
   m.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const d=+b.dataset.z;setZoom(d?uiZoom()+d*.1:1);m.querySelector('#zv').textContent=Math.round(uiZoom()*100)+'%'});
   m.querySelector('#aOut').onclick=()=>{closeModal();signOut(auth)};
   m.querySelector('#aExport').onclick=exportJson;
+  m.querySelector('#aSum').onclick=openSummary;
   if(owner){m.querySelector('#aImport').onclick=()=>m.querySelector('#aFile').click();m.querySelector('#aFile').onchange=e=>importJson(e.target.files[0])}
+}
+/* ---------- end-of-day summary (opened by the 5 PM reminder, or from Account) ---------- */
+function openSummary(){
+  const today=todayIso(),all=S.data.entries,gOf=e=>gameById(e.gameId)||{name:'?'};
+  const done=all.filter(e=>e.fixedDate===today&&DONE.includes(e.status));
+  const added=all.filter(e=>e.date===today||(e.createdAt||'').slice(0,10)===today);
+  const todo=all.filter(e=>!DONE.includes(e.status)&&e.status!=="Won't Fix")
+    .sort((a,b)=>PRIOS.indexOf(a.priority)-PRIOS.indexOf(b.priority)||(a.status==='In Progress'?-1:0)-(b.status==='In Progress'?-1:0));
+  const urgent=todo.filter(e=>e.priority==='Critical'||e.priority==='High').length;
+  const row=e=>{const g=gOf(e);return `<div class="sm-row" data-sum="${e.id}">${gameIcon(g,22)}<div class="sm-t"><b>${esc(e.title)}</b><span>${esc(g.name)}${e.assignee?' · '+esc(e.assignee):''}</span></div>
+    <span class="chip" style="--c:${PRIO_C[e.priority]}">${esc(e.priority)}</span><span class="chip" style="--c:${STAT_C[e.status]}">${esc(e.status)}</span></div>`};
+  const sec=(t,list,empty,max=40)=>`<h3 class="sm-h">${t} <span>${list.length}</span></h3>${list.length?list.slice(0,max).map(row).join('')+(list.length>max?`<p class="hint">…and ${list.length-max} more</p>`:''):`<p class="hint">${empty}</p>`}`;
+  const d=new Date();
+  const m=modal(`<div class="m-head"><h2>End of day · ${d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}</h2><button class="x" data-close>✕</button></div>
+    <div class="m-body"><div class="sm-tiles">
+      <div class="sm-tile" style="--c:#3dff7a"><b>${done.length}</b>done today</div>
+      <div class="sm-tile" style="--c:#7cc4ff"><b>${todo.length}</b>still to do</div>
+      <div class="sm-tile" style="--c:#ff2e63"><b>${urgent}</b>critical / high open</div>
+      <div class="sm-tile" style="--c:#c8ff2e"><b>${added.length}</b>added today</div></div>
+    ${sec('✓ Done today',done,'Nothing marked Fixed or Verified today.')}
+    ${sec('○ Not done yet',todo,'Everything is done. Nice! 🎉')}
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn primary" data-close>Got it</button></div></div>`,true);
+  if(SUMMARY_ONLY){ // quick window opened by the 5 PM reminder while the tracker was already open
+    m.querySelectorAll('[data-sum]').forEach(r=>r.classList.add('static'));
+    m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>window.close());
+    return;
+  }
+  m.querySelectorAll('[data-sum]').forEach(r=>r.onclick=()=>{const e=S.data.entries.find(x=>x.id===r.dataset.sum);if(e)openEntry(e)});
 }
 function exportJson(){
   const blob=new Blob([JSON.stringify({exportedAt:nowIso(),games:S.data.games,entries:S.data.entries,lists:S.data.lists},null,1)],{type:'application/json'});
@@ -1096,12 +1139,27 @@ setZoom(uiZoom());
 addEventListener('online',()=>document.body.classList.remove('offline'));
 addEventListener('offline',()=>document.body.classList.add('offline'));
 if(!navigator.onLine)document.body.classList.add('offline');
+/* 5 PM reminder: the launcher opens ?reminder=1. If a tracker window is already open, borrow its data
+   (no extra Firebase reads) and show just the summary; otherwise load normally and show it on top. */
+const WANT_SUMMARY=new URLSearchParams(location.search).has('reminder');
+let SUMMARY_ONLY=false,summaryShown=false;
+if(WANT_SUMMARY)history.replaceState(null,'',location.pathname);
+const bc='BroadcastChannel' in window?new BroadcastChannel('pt-tracker'):null;
+const onBc=ev=>{const m=ev.data||{};
+  if(m.t==='ping'&&!SUMMARY_ONLY&&S.loaded.games&&S.loaded.entries&&S.loaded.lists)
+    bc.postMessage({t:'data',data:{games:S.data.games.map(({cover,...g})=>g),entries:S.data.entries,lists:S.data.lists}})};
+if(bc)bc.onmessage=onBc;
+function askOpenWindow(){return new Promise(res=>{if(!bc)return res(null);
+  const done=d=>{clearTimeout(t);bc.onmessage=onBc;res(d)},t=setTimeout(()=>done(null),900);
+  bc.onmessage=ev=>{if(ev.data?.t==='data')done(ev.data.data)};bc.postMessage({t:'ping'})})}
 if(!CONFIGURED)gate('setup');
-else{
+else (async()=>{
+  if(WANT_SUMMARY){const d=await askOpenWindow();
+    if(d){SUMMARY_ONLY=summaryShown=true;S.data=d;$('#gate').hidden=true;try{renderAll()}catch(e){}openSummary();return}}
   gate('loading');
   getRedirectResult(auth).catch(e=>gate('signin',e.message));
   onAuthStateChanged(auth,u=>startSession(u));
-}
+})();
 </script>
 </body>
 </html>
